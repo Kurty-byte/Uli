@@ -38,11 +38,8 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b bg-card px-4 sm:px-6 lg:hidden">
-          <Logo href="/dashboard" />
-          <Suspense fallback={null}>
-            <UserChip className="max-w-[180px]" />
-          </Suspense>
+        <header className="sticky top-0 z-30 flex h-16 items-center border-b bg-card px-4 sm:px-6 lg:hidden">
+          <Logo href="/dashboard" size="lg" />
         </header>
         <main className="mx-auto w-full max-w-[1120px] flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:py-10">
           {children}

@@ -1,23 +1,34 @@
 import Image from "next/image";
 import Link from "next/link";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
-export function Logo({ className, href = "/" }: { className?: string; href?: string }) {
+type LogoProps = {
+  className?: string;
+  href?: string;
+  size?: "default" | "lg";
+};
+
+export function Logo({ className, href = "/", size = "default" }: LogoProps) {
+  const iconPx = size === "lg" ? 40 : 32;
+
   return (
     <Link
       href={href}
-      className={cn("inline-flex min-h-11 items-center gap-2 rounded-sm text-primary", className)}
+      className={cn(
+        "inline-flex min-h-11 items-center gap-2.5 rounded-sm text-primary",
+        className,
+      )}
       aria-label="Uli home"
     >
       <Image
         src="/uli-logo-1.svg"
         alt=""
-        width={32}
-        height={32}
-        className="size-8 shrink-0"
+        width={iconPx}
+        height={iconPx}
+        className={cn("shrink-0", size === "lg" ? "size-10" : "size-8")}
         aria-hidden="true"
       />
-      <span className="text-h3 lowercase">uli</span>
+      <span className={size === "lg" ? "text-h2" : "text-h3"}>Uli</span>
     </Link>
   );
 }
