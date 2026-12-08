@@ -166,7 +166,7 @@ export async function deleteAccount(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  if (formData.get("confirm") !== "DELETE") {
+  if (String(formData.get("confirm") ?? "").trim() !== "DELETE") {
     return { ok: false, message: "Type DELETE to confirm." };
   }
 
@@ -181,6 +181,7 @@ export async function deleteAccount(
     .list(auth.userId);
 
   if (listError) {
+    console.error("deleteAccount storage.list failed:", listError);
     return {
       ok: false,
       message: "We couldn't delete your files. Nothing was removed. Try again.",
@@ -194,6 +195,7 @@ export async function deleteAccount(
       .remove(paths);
 
     if (removeError) {
+      console.error("deleteAccount storage.remove failed:", removeError);
       return {
         ok: false,
         message: "We couldn't delete your files. Nothing was removed. Try again.",
@@ -203,12 +205,19 @@ export async function deleteAccount(
 
   const { error: deleteError } = await admin.auth.admin.deleteUser(auth.userId);
   if (deleteError) {
+    console.error("deleteAccount auth.admin.deleteUser failed:", deleteError);
     return {
       ok: false,
       message: "We couldn't delete your account. Try again.",
     };
   }
 
-  await auth.supabase.auth.signOut({ scope: "local" });
-  redirect("/");
+  try {
+    await auth.supabase.auth.signOut({ scope: "local" });
+  } catch (err) {
+    console.error("deleteAccount signOut failed:", err);
+  }
+
+  revalidatePath("/dashboard", "layout");
+  redirect("/?deleted=1");
 }

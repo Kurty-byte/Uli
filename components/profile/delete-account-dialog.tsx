@@ -63,7 +63,7 @@ export function DeleteAccountDialog() {
   const errorId = useId();
 
   const hasError = state !== null && !state.ok;
-  const canSubmit = confirm === "DELETE" && !pending;
+  const canSubmit = confirm.trim() === "DELETE" && !pending;
 
   function handleOpenChange(nextOpen: boolean) {
     if (pending && !nextOpen) return;

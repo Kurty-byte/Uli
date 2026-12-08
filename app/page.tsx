@@ -1,7 +1,14 @@
 import Link from "next/link";
-import { Check, CircleCheck, Download, Eye, EyeOff, MessageCircle, ScanLine, ShieldCheck, Tag } from "lucide-react";
+import { Check, Clock, Download, Eye, EyeOff, Lock, MessageCircle, ScanLine, Tag } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { AccountDeletedToast } from "@/components/account-deleted-toast";
+import { TagSticker } from "@/components/tag-sticker";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { findTag } from "@/lib/find-tag";
+import { cn } from "@/lib/utils";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const STEPS = [
@@ -14,9 +21,9 @@ const FINDER_SEES = ["The item's name and photo", "Your note, like “My ID is i
 const STAYS_PRIVATE = ["Your name", "Your phone number and email", "Your school, section or address"];
 
 const PLANS = [
-  { name: "Free", price: "₱0", period: "", for: "Individuals", features: ["Up to 10 active tags", "Printable PDF tags", "Anonymous chat", "Scan alerts and lost mode"] },
-  { name: "Plus", price: "₱49", period: "/month", for: "Individuals and families", features: ["Unlimited tags", "Custom tag designs", "Scan history", "Family sharing"] },
-  { name: "Teams", price: "₱499", period: "/month", for: "Businesses and departments", features: ["Shared dashboard", "Members and roles", "Bulk tags", "CSV export"] },
+  { name: "Free", price: "₱0", period: "", for: "Individuals", live: true, features: ["Up to 10 active tags", "Printable PDF tags", "Anonymous chat", "Scan alerts and lost mode"] },
+  { name: "Plus", price: "₱49", period: "/month", for: "Individuals and families", live: false, features: ["Unlimited tags", "Custom tag designs", "Scan history", "Family sharing"] },
+  { name: "Teams", price: "₱499", period: "/month", for: "Businesses and departments", live: false, features: ["Shared dashboard", "Members and roles", "Bulk tags", "CSV export"] },
 ];
 
 const FAQ = [
@@ -29,6 +36,7 @@ const FAQ = [
 export default function Home() {
   return (
     <>
+      <AccountDeletedToast />
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-card focus:p-3">
         Skip to content
       </a>
@@ -50,7 +58,8 @@ export default function Home() {
           <div className="flex flex-col gap-6">
             <h1 className="text-display lg:text-display-lg">Lost it? Let it find its way home.</h1>
             <p className="max-w-[65ch] text-body-lg text-muted-foreground">
-              Free QR tags that let honest finders message you, without sharing your number.
+              <em className="not-italic font-medium text-foreground">Uli</em> is Bisaya for “go home.” Free QR tags let honest
+              finders message you, without sharing your number.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg">
@@ -61,7 +70,15 @@ export default function Home() {
               </Button>
             </div>
           </div>
-          <HeroIllustration />
+          <figure className="flex flex-col items-center gap-4 justify-self-center">
+            {/* Dashed outline echoes the cut line on the printable sheet. */}
+            <div className="-rotate-3 rounded-lg border-2 border-dashed border-input p-3">
+              <TagSticker code="k7QmX2pAz9" className="w-60 sm:w-72" />
+            </div>
+            <figcaption className="max-w-[32ch] text-center text-small text-muted-foreground">
+              Each tag has a code under the QR, so anyone can type it if the sticker gets scratched.
+            </figcaption>
+          </figure>
         </section>
 
         {/* Print, stick, claim */}
@@ -94,8 +111,8 @@ export default function Home() {
             </p>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            <PrivacyList icon={Eye} title="What a finder sees" items={FINDER_SEES} />
-            <PrivacyList icon={EyeOff} title="What stays private" items={STAYS_PRIVATE} />
+            <PrivacyList icon={Eye} itemIcon={Check} title="What a finder sees" items={FINDER_SEES} />
+            <PrivacyList icon={EyeOff} itemIcon={Lock} title="What stays private" items={STAYS_PRIVATE} />
           </div>
         </section>
 
@@ -108,6 +125,14 @@ export default function Home() {
               Scan the QR with your phone camera. You’ll see the item and a button to message the owner. No app, no
               sign-up, and your number stays private. Meet in a public place, like a guard post or a store.
             </p>
+            <form action={findTag} className="flex max-w-md flex-col gap-2">
+              <Label htmlFor="tag-code">QR won’t scan? Type the code under it.</Label>
+              <div className="flex gap-2">
+                <Input id="tag-code" name="code" required autoComplete="off" autoCapitalize="off" spellCheck={false}
+                  placeholder="k7QmX2pAz9" className="font-mono" />
+                <Button type="submit">Find item</Button>
+              </div>
+            </form>
           </div>
         </section>
 
@@ -119,9 +144,20 @@ export default function Home() {
           </div>
           <ul className="grid gap-4 md:grid-cols-3">
             {PLANS.map((p) => (
-              <li key={p.name} className="flex flex-col gap-4 rounded-md border bg-card p-6 shadow-sm dark:shadow-none">
+              <li
+                key={p.name}
+                className={cn("flex flex-col gap-4 rounded-md border bg-card p-6 shadow-sm dark:shadow-none", p.live && "border-2 border-primary")}
+              >
                 <div className="flex flex-col gap-1">
-                  <h3 className="text-h3">{p.name}</h3>
+                  <h3 className="flex items-center justify-between gap-2 text-h3">
+                    {p.name}
+                    {!p.live && (
+                      <Badge variant="unclaimed">
+                        <Clock aria-hidden="true" strokeWidth={1.75} />
+                        Coming soon
+                      </Badge>
+                    )}
+                  </h3>
                   <p className="text-small text-muted-foreground">{p.for}</p>
                 </div>
                 <p className="tabular-nums">
@@ -136,6 +172,11 @@ export default function Home() {
                     </li>
                   ))}
                 </ul>
+                {p.live && (
+                  <Button asChild className="mt-auto">
+                    <Link href="/sign-up">Get free tags</Link>
+                  </Button>
+                )}
               </li>
             ))}
           </ul>
@@ -169,7 +210,7 @@ export default function Home() {
   );
 }
 
-function PrivacyList({ icon: Icon, title, items }: { icon: typeof Eye; title: string; items: string[] }) {
+function PrivacyList({ icon: Icon, itemIcon: ItemIcon, title, items }: { icon: typeof Eye; itemIcon: typeof Eye; title: string; items: string[] }) {
   return (
     <div className="flex flex-col gap-4 rounded-md border bg-card p-6 shadow-sm dark:shadow-none">
       <h3 className="flex items-center gap-2 text-h3">
@@ -179,37 +220,11 @@ function PrivacyList({ icon: Icon, title, items }: { icon: typeof Eye; title: st
       <ul className="flex flex-col gap-2">
         {items.map((t) => (
           <li key={t} className="flex items-start gap-2">
-            <ShieldCheck aria-hidden="true" strokeWidth={1.75} className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
+            <ItemIcon aria-hidden="true" strokeWidth={1.75} className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
             {t}
           </li>
         ))}
       </ul>
     </div>
-  );
-}
-
-// DESIGN.md 5.2: flat two-tone tagged items, QR tag motif.
-function HeroIllustration() {
-  return (
-    <svg viewBox="0 0 400 300" role="img" aria-label="A backpack and a set of keys, each with a QR tag" className="w-full max-w-md justify-self-center">
-      <rect x="70" y="60" width="170" height="210" rx="40" className="fill-accent stroke-foreground" strokeWidth="3" />
-      <rect x="100" y="140" width="110" height="90" rx="16" className="fill-primary stroke-foreground" strokeWidth="3" />
-      <path d="M115 60c0-30 80-30 80 0" className="fill-none stroke-foreground" strokeWidth="3" />
-      <g transform="translate(225 150) rotate(12)">
-        <rect width="70" height="80" rx="10" className="fill-card stroke-foreground" strokeWidth="3" />
-        <g className="fill-foreground">
-          <rect x="12" y="12" width="16" height="16" />
-          <rect x="42" y="12" width="16" height="16" />
-          <rect x="12" y="42" width="16" height="16" />
-          <rect x="34" y="34" width="8" height="8" />
-          <rect x="46" y="46" width="12" height="12" />
-        </g>
-        <rect x="14" y="64" width="42" height="5" rx="2" className="fill-muted-foreground" />
-      </g>
-      <circle cx="320" cy="90" r="24" className="fill-none stroke-foreground" strokeWidth="3" />
-      <path d="M335 108l30 40m-10-12 8-6m-2 16 8-6" className="fill-none stroke-foreground" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="300" cy="70" r="6" fill="#E9C98A" />
-      <CircleCheck x="40" y="30" width="36" height="36" strokeWidth={1.75} className="text-success-foreground" aria-hidden="true" />
-    </svg>
   );
 }
