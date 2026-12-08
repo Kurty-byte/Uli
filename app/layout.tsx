@@ -24,6 +24,13 @@ export const metadata: Metadata = {
   title: { default: "Uli: QR lost-and-found tags", template: "%s · Uli" },
   description:
     "Free QR tags that let honest finders message you, without sharing your number.",
+  icons: {
+    icon: [
+      { url: "/uli-logo-1.ico" },
+      { url: "/uli-logo-1.svg", type: "image/svg+xml" },
+    ],
+    apple: "/uli-logo-1.png",
+  },
 };
 
 export const viewport: Viewport = {
