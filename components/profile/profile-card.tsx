@@ -1,6 +1,5 @@
 "use client";
 
-import type * as React from "react";
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { updateDisplayName, type ActionState } from "@/lib/profile/actions";
@@ -20,13 +19,12 @@ import { Label } from "@/components/ui/label";
 
 type ProfileCardProps = {
   profile: Profile;
-  avatarSlot?: React.ReactNode;
 };
 
 /**
  * Settings card for viewing profile details and editing the display name.
  */
-export function ProfileCard({ profile, avatarSlot }: ProfileCardProps) {
+export function ProfileCard({ profile }: ProfileCardProps) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(
     updateDisplayName,
     null,
@@ -61,11 +59,7 @@ export function ProfileCard({ profile, avatarSlot }: ProfileCardProps) {
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
-        <div data-slot="avatar-editor-slot">
-          {avatarSlot ?? (
-            <AvatarEditor userId={profile.id} avatarUrl={profile.avatarUrl} />
-          )}
-        </div>
+        <AvatarEditor userId={profile.id} avatarUrl={profile.avatarUrl} />
 
         <form action={formAction} className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
@@ -94,7 +88,7 @@ export function ProfileCard({ profile, avatarSlot }: ProfileCardProps) {
           </div>
 
           <Button type="submit" disabled={pending} className="w-fit">
-            {pending ? "Saving..." : "Save name"}
+            {pending ? "Saving…" : "Save name"}
           </Button>
         </form>
 

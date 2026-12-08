@@ -83,6 +83,8 @@ export function AvatarEditor({ userId, avatarUrl }: AvatarEditorProps) {
 
       toast(res.message);
       router.refresh();
+    } catch {
+      setError("Couldn't remove your photo. Try again.");
     } finally {
       setRemoving(false);
     }

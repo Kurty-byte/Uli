@@ -2,11 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { safeNext } from "@/lib/safe-next";
+import { getSiteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
-
-function getSiteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
-}
 
 export async function sendSignInEmail(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();

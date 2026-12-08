@@ -28,7 +28,7 @@ function ProfileCardSkeleton() {
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         <div className="flex items-center gap-4">
-          <Skeleton className="size-16 rounded-full" />
+          <Skeleton className="size-24 rounded-full" />
           <Skeleton className="h-4 w-28" />
         </div>
         <div className="flex flex-col gap-2">

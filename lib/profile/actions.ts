@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getSiteUrl } from "@/lib/site-url";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { parseDisplayName, parseEmail } from "./parse";
@@ -138,7 +139,7 @@ export async function changeEmail(
     return { ok: false, message: parsed.error };
   }
 
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
+  const siteUrl = getSiteUrl();
   const { error } = await auth.supabase.auth.updateUser(
     { email: parsed.value },
     { emailRedirectTo: `${siteUrl}/auth/confirm?next=/dashboard/settings` },
@@ -208,6 +209,6 @@ export async function deleteAccount(
     };
   }
 
-  await auth.supabase.auth.signOut();
+  await auth.supabase.auth.signOut({ scope: "local" });
   redirect("/");
 }

@@ -24,7 +24,7 @@ export async function proxy(request: NextRequest) {
     pathname === "/claim" ||
     pathname.startsWith("/claim/");
 
-  if (isAuthPage && userId) {
+  if (isAuthPage && userId && !request.nextUrl.searchParams.has("error")) {
     return redirectWithCookies(new URL("/dashboard", request.url), response);
   }
 

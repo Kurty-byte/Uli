@@ -61,11 +61,19 @@ export async function toAvatarWebp(file: File): Promise<Blob> {
     return await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob(
         (blob) => {
-          if (blob) {
-            resolve(blob);
-          } else {
+          if (!blob) {
             reject(new Error(INVALID_IMAGE_MESSAGE));
+            return;
           }
+          if (blob.type !== "image/webp") {
+            reject(
+              new Error(
+                "This browser can't upload photos as WebP. Try Chrome or Firefox.",
+              ),
+            );
+            return;
+          }
+          resolve(blob);
         },
         "image/webp",
         0.85,

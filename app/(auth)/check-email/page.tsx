@@ -45,7 +45,9 @@ async function SentTo({ searchParams }: { searchParams: Search }) {
   return (
     <p className="text-muted-foreground">
       We sent a sign-in link and code to{" "}
-      <span className="font-medium text-foreground break-all">{String(email ?? "your email")}</span>.
+      <span className="font-medium text-foreground break-all">
+        {typeof email === "string" && email ? email : "your email"}
+      </span>.
       It works once and expires in one hour.
     </p>
   );
