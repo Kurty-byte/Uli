@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Check, Clock, Download, Eye, EyeOff, Lock, MessageCircle, ScanLine, Tag } from "lucide-react";
 import { Logo } from "@/components/logo";
-import { AccountDeletedToast } from "@/components/account-deleted-toast";
 import { TagSticker } from "@/components/tag-sticker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,7 +35,6 @@ const FAQ = [
 export default function Home() {
   return (
     <>
-      <AccountDeletedToast />
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-card focus:p-3">
         Skip to content
       </a>

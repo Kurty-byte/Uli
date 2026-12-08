@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { AuthStatusToast } from "@/components/auth-status-toast";
 import { Toaster } from "@/components/ui/sonner";
 import { TopProgressBar } from "@/components/ui/top-progress-bar";
 import "./globals.css";
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh">
         <TopProgressBar />
         {children}
+        <AuthStatusToast />
         <Toaster />
       </body>
     </html>
