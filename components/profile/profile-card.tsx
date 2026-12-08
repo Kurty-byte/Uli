@@ -6,7 +6,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { updateDisplayName, type ActionState } from "@/lib/profile/actions";
 import type { Profile } from "@/lib/profile/data";
-import { ProfileAvatar } from "@/components/profile/profile-avatar";
+import { AvatarEditor } from "@/components/profile/avatar-editor";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -61,16 +61,7 @@ export function ProfileCard({ profile, avatarSlot }: ProfileCardProps) {
       <CardContent className="flex flex-col gap-6">
         <div data-slot="avatar-editor-slot">
           {avatarSlot ?? (
-            <div className="flex items-center gap-4">
-              <ProfileAvatar
-                avatarUrl={profile.avatarUrl}
-                sizeClass="size-16"
-                iconClass="size-6"
-              />
-              <p className="text-small text-muted-foreground">
-                {profile.displayName ?? "Your account"}
-              </p>
-            </div>
+            <AvatarEditor userId={profile.id} avatarUrl={profile.avatarUrl} />
           )}
         </div>
 
