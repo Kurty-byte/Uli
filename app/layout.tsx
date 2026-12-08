@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { TopProgressBar } from "@/components/ui/top-progress-bar";
 import "./globals.css";
 
 // Variable font: no weight array, one file covers 400/500/700.
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${jakarta.variable} ${jetbrains.variable}`}>
       <body className="min-h-dvh">
+        <TopProgressBar />
         {children}
         <Toaster />
       </body>
