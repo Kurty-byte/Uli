@@ -1,12 +1,12 @@
 "use client";
 
 import type * as React from "react";
-import { useActionState, useEffect, useId, useState } from "react";
-import Link from "next/link";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { updateDisplayName, type ActionState } from "@/lib/profile/actions";
 import type { Profile } from "@/lib/profile/data";
 import { AvatarEditor } from "@/components/profile/avatar-editor";
+import { ChangeEmailForm } from "@/components/profile/change-email-form";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -33,6 +33,8 @@ export function ProfileCard({ profile, avatarSlot }: ProfileCardProps) {
   );
   const [name, setName] = useState(profile.displayName ?? "");
   const [prevDisplayName, setPrevDisplayName] = useState(profile.displayName);
+  const [changingEmail, setChangingEmail] = useState(false);
+  const changeButtonRef = useRef<HTMLButtonElement>(null);
   const nameId = useId();
   const hintId = useId();
   const errorId = useId();
@@ -102,13 +104,27 @@ export function ProfileCard({ profile, avatarSlot }: ProfileCardProps) {
             <p className="text-base text-foreground break-all">
               {profile.email}
             </p>
-            <Link
-              href="#change-email"
-              className="inline-flex min-h-11 items-center text-small font-medium text-primary underline-offset-4 hover:underline"
-            >
-              Change
-            </Link>
+            {!changingEmail && (
+              <Button
+                ref={changeButtonRef}
+                type="button"
+                variant="link"
+                aria-expanded={false}
+                onClick={() => setChangingEmail(true)}
+                className="min-h-11 min-w-11 text-small font-medium"
+              >
+                Change
+              </Button>
+            )}
           </div>
+          {changingEmail && (
+            <ChangeEmailForm
+              onCancel={() => {
+                setChangingEmail(false);
+                requestAnimationFrame(() => changeButtonRef.current?.focus());
+              }}
+            />
+          )}
         </div>
       </CardContent>
     </Card>

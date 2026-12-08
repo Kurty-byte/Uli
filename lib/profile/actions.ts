@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { parseDisplayName } from "./parse";
+import { parseDisplayName, parseEmail } from "./parse";
 
 export type ActionState = { ok: boolean; message: string } | null;
 
@@ -11,6 +11,7 @@ type AuthResult =
       ok: true;
       supabase: Awaited<ReturnType<typeof createClient>>;
       userId: string;
+      userEmail: string;
     }
   | { ok: false; state: { ok: false; message: string } };
 
@@ -28,7 +29,7 @@ async function getAuthenticatedClient(): Promise<AuthResult> {
     };
   }
 
-  return { ok: true, supabase, userId: user.id };
+  return { ok: true, supabase, userId: user.id, userEmail: user.email ?? "" };
 }
 
 /**
@@ -111,4 +112,46 @@ export async function removeAvatar(): Promise<ActionState> {
 
   revalidatePath("/dashboard", "layout");
   return { ok: true, message: "Photo removed." };
+}
+
+/**
+ * Request a double-confirmed email change via Supabase Auth.
+ */
+export async function changeEmail(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const formatCheck = parseEmail(formData.get("email"));
+  if (!formatCheck.ok) {
+    return { ok: false, message: formatCheck.error };
+  }
+
+  const auth = await getAuthenticatedClient();
+  if (!auth.ok) {
+    return auth.state;
+  }
+
+  const parsed = parseEmail(formatCheck.value, auth.userEmail);
+  if (!parsed.ok) {
+    return { ok: false, message: parsed.error };
+  }
+
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
+  const { error } = await auth.supabase.auth.updateUser(
+    { email: parsed.value },
+    { emailRedirectTo: `${siteUrl}/auth/confirm?next=/dashboard/settings` },
+  );
+
+  if (error) {
+    return {
+      ok: false,
+      message: "Couldn't send the confirmation. Try again.",
+    };
+  }
+
+  return {
+    ok: true,
+    message:
+      "Check both your old and new inbox. The change happens after you confirm both.",
+  };
 }
