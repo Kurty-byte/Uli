@@ -1,5 +1,5 @@
 import { LogOut } from "lucide-react";
-import { signOut } from "@/lib/auth";
+import { signOut } from "@/lib/auth/actions";
 import { conversations, tags, FREE_TAG_LIMIT } from "@/lib/demo-data";
 import { Logo } from "@/components/logo";
 import { BottomNav, SidebarNav } from "@/components/dashboard-nav";

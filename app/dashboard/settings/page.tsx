@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Download, LogOut, Trash2 } from "lucide-react";
-import { signOut } from "@/lib/auth";
+import { signOut } from "@/lib/auth/actions";
 import { tags, FREE_TAG_LIMIT } from "@/lib/demo-data";
 import { SettingSwitch, ToastButton } from "@/components/dashboard-actions";
 import { Button } from "@/components/ui/button";

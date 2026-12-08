@@ -1,24 +1,44 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { DEMO_COOKIE } from "@/lib/session";
+import { updateSession } from "@/lib/supabase/proxy";
 
-// Optimistic check only: protected pages hold no real data yet.
-export function proxy(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
-  const signedIn = request.cookies.has(DEMO_COOKIE);
-  const isAuthPage = pathname === "/sign-in" || pathname === "/sign-up" || pathname === "/check-email";
-
-  if (isAuthPage && signedIn) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+function redirectWithCookies(url: URL, source: NextResponse): NextResponse {
+  const redirect = NextResponse.redirect(url);
+  for (const cookie of source.cookies.getAll()) {
+    redirect.cookies.set(cookie);
   }
-  if (!isAuthPage && !signedIn) {
+  return redirect;
+}
+
+export async function proxy(request: NextRequest) {
+  const { response, userId } = await updateSession(request);
+  const { pathname, search } = request.nextUrl;
+
+  const isAuthPage =
+    pathname === "/sign-in" ||
+    pathname === "/sign-up" ||
+    pathname === "/check-email";
+  const isProtected =
+    pathname === "/dashboard" ||
+    pathname.startsWith("/dashboard/") ||
+    pathname === "/claim" ||
+    pathname.startsWith("/claim/");
+
+  if (isAuthPage && userId) {
+    return redirectWithCookies(new URL("/dashboard", request.url), response);
+  }
+
+  if (isProtected && !userId) {
     const url = new URL("/sign-in", request.url);
     url.searchParams.set("next", pathname + search);
-    return NextResponse.redirect(url);
+    return redirectWithCookies(url, response);
   }
-  return NextResponse.next();
+
+  return response;
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/claim/:path*", "/sign-in", "/sign-up", "/check-email"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+  ],
 };
