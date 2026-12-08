@@ -1,26 +1,179 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Dark mode follows the system setting: no JS, no flash of the wrong theme.
+   If a manual theme toggle is added later, switch to next-themes
+   (attribute="class", defaultTheme="system") and a class-based variant. */
+@custom-variant dark (@media (prefers-color-scheme: dark));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  color-scheme: light dark;
+  --radius: 0.75rem;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --background: #F6F7F9;
+  --foreground: #1E2329;
+  --card: #FFFFFF;
+  --card-foreground: #1E2329;
+  --popover: #FFFFFF;
+  --popover-foreground: #1E2329;
+  --primary: #4B6A8A;
+  --primary-foreground: #FFFFFF;
+  --primary-hover: #3E5872;
+  --secondary: #FFFFFF;
+  --secondary-foreground: #1E2329;
+  --muted: #EEF0F3;
+  --muted-foreground: #525B66;
+  --accent: #E5ECF3;
+  --accent-foreground: #33475C;
+  --destructive: #B42318;
+  --destructive-foreground: #FFFFFF;
+  --border: #E2E6EA;
+  --input: #6B7580;
+  --ring: #4B6A8A;
+
+  --reward: #F3E9D8;
+  --reward-foreground: #6B4E16;
+  --lost: #F6E6DC;
+  --lost-foreground: #8A3F1E;
+  --success: #E3EFE6;
+  --success-foreground: #2F6B45;
+  --warning: #F5EBD3;
+  --warning-foreground: #7A5312;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --background: #12171D;
+  --foreground: #EEF0F3;
+  --card: #1A2129;
+  --card-foreground: #EEF0F3;
+  --popover: #1A2129;
+  --popover-foreground: #EEF0F3;
+  --primary: #9DB8D3;
+  --primary-foreground: #12202E;
+  --primary-hover: #B8CCE0;
+  --secondary: #1A2129;
+  --secondary-foreground: #EEF0F3;
+  --muted: #222B35;
+  --muted-foreground: #A3ADB8;
+  --accent: #22303E;
+  --accent-foreground: #CCD9E6;
+  --destructive: #F87171;
+  --destructive-foreground: #12171D;
+  --border: #2A3440;
+  --input: #7C8794;
+  --ring: #9DB8D3;
+
+  --reward: #2B2516;
+  --reward-foreground: #E9C98A;
+  --lost: #2E1E17;
+  --lost-foreground: #E8A98A;
+  --success: #16261C;
+  --success-foreground: #8CCBA0;
+  --warning: #2B2516;
+  --warning-foreground: #E3C27A;
+}
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 4px);
+
+  /* Section 4.3. Dark mode drops shadows via dark:shadow-none. */
+  --shadow-sm: 0 1px 2px rgb(30 35 41 / 0.06);
+  --shadow-md: 0 4px 12px rgb(30 35 41 / 0.08);
+
+  /* Section 3.1 type scale: text-display, text-h1 … text-code */
+  --text-display: 2.5rem;
+  --text-display--line-height: 2.75rem;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 700;
+  --text-display-lg: 3.5rem;
+  --text-display-lg--line-height: 3.75rem;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-lg--font-weight: 700;
+  --text-h1: 1.875rem;
+  --text-h1--line-height: 2.25rem;
+  --text-h1--letter-spacing: -0.015em;
+  --text-h1--font-weight: 700;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 1.875rem;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h2--font-weight: 700;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.75rem;
+  --text-h3--font-weight: 700;
+  --text-h4: 1.0625rem;
+  --text-h4--line-height: 1.5rem;
+  --text-h4--font-weight: 500;
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.75rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-label: 0.9375rem;
+  --text-label--line-height: 1.25rem;
+  --text-label--font-weight: 500;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.25rem;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.125rem;
+  --text-caption--letter-spacing: 0.01em;
+  --text-caption--font-weight: 500;
+  --text-code: 1rem;
+  --text-code--line-height: 1.5rem;
+  --text-code--letter-spacing: 0.08em;
+  --text-code--font-weight: 500;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-reward: var(--reward);
+  --color-reward-foreground: var(--reward-foreground);
+  --color-lost: var(--lost);
+  --color-lost-foreground: var(--lost-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+}
+
+@layer base {
+  * { @apply border-border; }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
