@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getProfile } from "@/lib/profile/data";
 import { ProfileAvatar } from "@/components/profile/profile-avatar";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 /**
  * Compact user chip showing the 32px avatar (or neutral User icon) and display name.

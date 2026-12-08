@@ -1,5 +1,5 @@
 import { User } from "lucide-react";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 type ProfileAvatarProps = {
   avatarUrl: string | null;

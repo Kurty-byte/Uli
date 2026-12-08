@@ -1,6 +1,6 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 import { Slot } from "radix-ui"
 
 // DESIGN.md 6.2: md 48px default, lg 56px for the finder page, sm 36px desktop toolbars only.
