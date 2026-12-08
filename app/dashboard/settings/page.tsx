@@ -1,19 +1,55 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Download, LogOut, Trash2 } from "lucide-react";
 import { signOut } from "@/lib/auth/actions";
+import { getProfile } from "@/lib/profile/data";
 import { tags, FREE_TAG_LIMIT } from "@/lib/demo-data";
 import { SettingSwitch, ToastButton } from "@/components/dashboard-actions";
+import { ProfileCard } from "@/components/profile/profile-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "Settings" };
+
+async function ProfileSection() {
+  const profile = await getProfile();
+  return <ProfileCard profile={profile} />;
+}
+
+function ProfileCardSkeleton() {
+  return (
+    <Card>
+      <CardHeader>
+        <Skeleton className="h-6 w-20" />
+        <Skeleton className="h-4 w-56" />
+      </CardHeader>
+      <CardContent className="flex flex-col gap-6">
+        <div className="flex items-center gap-4">
+          <Skeleton className="size-16 rounded-full" />
+          <Skeleton className="h-4 w-28" />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-4 w-12" />
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-4 w-52" />
+        </div>
+        <Skeleton className="h-12 w-28" />
+      </CardContent>
+    </Card>
+  );
+}
 
 export default function SettingsPage() {
   const active = tags.filter((t) => t.status === "active").length;
   return (
     <div className="flex max-w-2xl flex-col gap-6">
       <h1 className="text-h1">Settings</h1>
+
+      <Suspense fallback={<ProfileCardSkeleton />}>
+        <ProfileSection />
+      </Suspense>
 
       <Card>
         <CardHeader>
