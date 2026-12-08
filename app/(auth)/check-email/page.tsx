@@ -4,9 +4,13 @@ import Link from "next/link";
 import { AlertCircle, MailCheck } from "lucide-react";
 import { verifyCode } from "@/lib/auth/actions";
 import { safeNext } from "@/lib/safe-next";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from "@/components/ui/input-otp";
 import { Label } from "@/components/ui/label";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export const metadata: Metadata = { title: "Check your email" };
 
@@ -27,7 +31,7 @@ export default function Page({ searchParams }: PageProps<"/check-email">) {
         <Suspense fallback={<CodeFieldsFallback />}>
           <CodeFields searchParams={searchParams} />
         </Suspense>
-        <Button type="submit" className="w-full">Sign in</Button>
+        <SubmitButton className="w-full" pendingLabel="Signing in…">Sign in</SubmitButton>
       </form>
 
       <p className="text-small text-muted-foreground">
@@ -53,21 +57,43 @@ async function SentTo({ searchParams }: { searchParams: Search }) {
   );
 }
 
+const OTP_SLOTS = [0, 1, 2, 3, 4, 5] as const;
+
+function CodeOtpInput({
+  invalid,
+  describedBy,
+}: {
+  invalid?: boolean;
+  describedBy?: string;
+}) {
+  return (
+    <InputOTP
+      id="code"
+      name="token"
+      maxLength={6}
+      minLength={6}
+      pattern="^\d+$"
+      inputMode="numeric"
+      autoComplete="one-time-code"
+      required
+      containerClassName="w-full"
+      aria-invalid={invalid || undefined}
+      aria-describedby={describedBy}
+    >
+      <InputOTPGroup className="w-full">
+        {OTP_SLOTS.map((index) => (
+          <InputOTPSlot key={index} index={index} className="flex-1" />
+        ))}
+      </InputOTPGroup>
+    </InputOTP>
+  );
+}
+
 function CodeFieldsFallback() {
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor="code" className="text-label">6-digit code</Label>
-      <Input
-        id="code"
-        name="token"
-        type="text"
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        pattern="[0-9]{6}"
-        maxLength={6}
-        placeholder="123456"
-        required
-      />
+      <CodeOtpInput />
     </div>
   );
 }
@@ -82,18 +108,9 @@ async function CodeFields({ searchParams }: { searchParams: Search }) {
       <input type="hidden" name="next" value={safeNext(next)} />
       <div className="flex flex-col gap-2">
         <Label htmlFor="code" className="text-label">6-digit code</Label>
-        <Input
-          id="code"
-          name="token"
-          type="text"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          pattern="[0-9]{6}"
-          maxLength={6}
-          placeholder="123456"
-          required
-          aria-invalid={invalid || undefined}
-          aria-describedby={invalid ? "code-error" : undefined}
+        <CodeOtpInput
+          invalid={invalid}
+          describedBy={invalid ? "code-error" : undefined}
         />
         {invalid && (
           <p id="code-error" role="alert" className="flex items-center gap-1.5 text-small text-destructive">

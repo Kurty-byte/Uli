@@ -3,9 +3,9 @@ import Link from "next/link";
 import { AlertCircle, Mail, ShieldCheck } from "lucide-react";
 import { sendSignInEmail, signInWithGoogle } from "@/lib/auth/actions";
 import { safeNext } from "@/lib/safe-next";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Search = PageProps<"/sign-in">["searchParams"];
 
@@ -46,10 +46,10 @@ export function AuthForm({ mode, searchParams }: { mode: keyof typeof COPY; sear
         <Suspense fallback={null}>
           <NextField searchParams={searchParams} />
         </Suspense>
-        <Button type="submit" variant="secondary" className="w-full">
+        <SubmitButton variant="secondary" className="w-full" pendingLabel="Redirecting…">
           <GoogleIcon />
           Continue with Google
-        </Button>
+        </SubmitButton>
       </form>
 
       <div className="flex items-center gap-3 text-small text-muted-foreground" aria-hidden="true">
@@ -77,10 +77,10 @@ export function AuthForm({ mode, searchParams }: { mode: keyof typeof COPY; sear
             </span>
           </label>
         )}
-        <Button type="submit" className="w-full">
+        <SubmitButton className="w-full" pendingLabel="Sending…">
           <Mail aria-hidden="true" strokeWidth={1.75} />
           Email me a sign-in link
-        </Button>
+        </SubmitButton>
       </form>
 
       <p className="flex items-start gap-2 rounded-md bg-accent p-4 text-small text-accent-foreground">
