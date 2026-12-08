@@ -88,10 +88,12 @@ export default function SettingsPage() {
           <CardDescription>You own your data under the Data Privacy Act (RA 10173).</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3 sm:flex-row">
-          <ToastButton variant="secondary" message="Data export is coming soon.">
-            <Download aria-hidden="true" strokeWidth={1.75} />
-            Export my data
-          </ToastButton>
+          <Button asChild variant="secondary">
+            <a href="/api/account/export" download>
+              <Download aria-hidden="true" strokeWidth={1.75} />
+              Export my data
+            </a>
+          </Button>
           <ToastButton variant="destructive" message="Account deletion is disabled in the demo.">
             <Trash2 aria-hidden="true" strokeWidth={1.75} />
             Delete my account
