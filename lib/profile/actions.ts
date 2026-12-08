@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { parseDisplayName, parseEmail } from "./parse";
 
@@ -154,4 +156,58 @@ export async function changeEmail(
     message:
       "Check both your old and new inbox. The change happens after you confirm both.",
   };
+}
+
+/**
+ * Permanently delete the current user's storage objects and auth account.
+ */
+export async function deleteAccount(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  if (formData.get("confirm") !== "DELETE") {
+    return { ok: false, message: "Type DELETE to confirm." };
+  }
+
+  const auth = await getAuthenticatedClient();
+  if (!auth.ok) {
+    return auth.state;
+  }
+
+  const admin = createAdminClient();
+  const { data: files, error: listError } = await admin.storage
+    .from("avatars")
+    .list(auth.userId);
+
+  if (listError) {
+    return {
+      ok: false,
+      message: "We couldn't delete your files. Nothing was removed. Try again.",
+    };
+  }
+
+  if (files && files.length > 0) {
+    const paths = files.map((file) => `${auth.userId}/${file.name}`);
+    const { error: removeError } = await admin.storage
+      .from("avatars")
+      .remove(paths);
+
+    if (removeError) {
+      return {
+        ok: false,
+        message: "We couldn't delete your files. Nothing was removed. Try again.",
+      };
+    }
+  }
+
+  const { error: deleteError } = await admin.auth.admin.deleteUser(auth.userId);
+  if (deleteError) {
+    return {
+      ok: false,
+      message: "We couldn't delete your account. Try again.",
+    };
+  }
+
+  await auth.supabase.auth.signOut();
+  redirect("/");
 }

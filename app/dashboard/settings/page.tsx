@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Download, LogOut, Trash2 } from "lucide-react";
+import { Download, LogOut } from "lucide-react";
 import { signOut } from "@/lib/auth/actions";
 import { getProfile } from "@/lib/profile/data";
 import { tags, FREE_TAG_LIMIT } from "@/lib/demo-data";
 import { SettingSwitch, ToastButton } from "@/components/dashboard-actions";
+import { DeleteAccountDialog } from "@/components/profile/delete-account-dialog";
 import { ProfileCard } from "@/components/profile/profile-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -94,10 +95,7 @@ export default function SettingsPage() {
               Export my data
             </a>
           </Button>
-          <ToastButton variant="destructive" message="Account deletion is disabled in the demo.">
-            <Trash2 aria-hidden="true" strokeWidth={1.75} />
-            Delete my account
-          </ToastButton>
+          <DeleteAccountDialog />
         </CardContent>
       </Card>
 
