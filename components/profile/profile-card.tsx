@@ -1,16 +1,21 @@
 "use client";
 
-import { useActionState, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { useRouter } from "next/navigation";
+import { AlertCircle } from "lucide-react";
 import { toast } from "sonner";
-import { updateDisplayName, type ActionState } from "@/lib/profile/actions";
+import { removeAvatar, setAvatar, updateDisplayName, type ActionState } from "@/lib/profile/actions";
 import type { Profile } from "@/lib/profile/data";
-import { AvatarEditor } from "@/components/profile/avatar-editor";
-import { ChangeEmailForm } from "@/components/profile/change-email-form";
+import { createClient } from "@/lib/supabase/client";
+import { useTopLoading } from "@/lib/top-loader";
+import { AvatarEditor, type PendingPhoto } from "@/components/profile/avatar-editor";
+import { ChangeEmailDialog } from "@/components/profile/change-email-form";
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -22,33 +27,88 @@ type ProfileCardProps = {
 };
 
 /**
- * Settings card for viewing profile details and editing the display name.
+ * Settings card for profile details. One Save applies the name and any staged photo change.
  */
 export function ProfileCard({ profile }: ProfileCardProps) {
-  const [state, formAction, pending] = useActionState<ActionState, FormData>(
-    updateDisplayName,
-    null,
-  );
+  const router = useRouter();
+  const [saving, setSaving] = useState(false);
+  useTopLoading(saving);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<PendingPhoto | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [name, setName] = useState(profile.displayName ?? "");
   const [prevDisplayName, setPrevDisplayName] = useState(profile.displayName);
-  const [changingEmail, setChangingEmail] = useState(false);
-  const changeButtonRef = useRef<HTMLButtonElement>(null);
   const nameId = useId();
   const hintId = useId();
   const errorId = useId();
+  const profileFormId = useId();
 
   if (profile.displayName !== prevDisplayName) {
     setPrevDisplayName(profile.displayName);
     setName(profile.displayName ?? "");
   }
 
+  // Free the preview blob once it is replaced or saved.
   useEffect(() => {
-    if (state?.ok) {
-      toast(state.message);
-    }
-  }, [state]);
+    const url = photo?.kind === "set" ? photo.previewUrl : null;
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [photo]);
 
-  const hasError = state !== null && !state.ok;
+  const nameChanged = name !== (profile.displayName ?? "");
+  const dirty = nameChanged || photo !== null;
+  const hasError = nameError !== null;
+
+  async function savePhoto(change: PendingPhoto): Promise<ActionState> {
+    if (change.kind === "remove") return removeAvatar();
+    const { error } = await createClient()
+      .storage.from("avatars")
+      .upload(`${profile.id}/avatar.webp`, change.blob, { upsert: true, contentType: "image/webp" });
+    if (error) return { ok: false, message: "Couldn't upload your photo. Try again." };
+    return setAvatar();
+  }
+
+  async function handleSave(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setSaving(true);
+    setNameError(null);
+    setPhotoError(null);
+    try {
+      // Name first: it is the change most likely to fail validation, and it is cheap.
+      if (nameChanged) {
+        const formData = new FormData();
+        formData.set("displayName", name);
+        const res = await updateDisplayName(null, formData);
+        if (!res?.ok) {
+          setNameError(res?.message ?? "Couldn't save your name. Try again.");
+          return;
+        }
+      }
+      if (photo) {
+        const res = await savePhoto(photo);
+        if (!res?.ok) {
+          setPhotoError(res?.message ?? "Couldn't save your photo. Try again.");
+          if (nameChanged) router.refresh();
+          return;
+        }
+        setPhoto(null);
+      }
+      toast.success("Profile saved.");
+      router.refresh();
+    } catch {
+      setPhotoError("Couldn't save your changes. Try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function handleDiscard() {
+    setName(profile.displayName ?? "");
+    setPhoto(null);
+    setNameError(null);
+    setPhotoError(null);
+  }
 
   return (
     <Card>
@@ -59,9 +119,20 @@ export function ProfileCard({ profile }: ProfileCardProps) {
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
-        <AvatarEditor userId={profile.id} avatarUrl={profile.avatarUrl} />
+        <form id={profileFormId} onSubmit={handleSave} className="flex flex-col gap-6">
+          <AvatarEditor
+            avatarUrl={profile.avatarUrl}
+            displayName={profile.displayName}
+            email={profile.email}
+            pending={photo}
+            onPendingChange={(next) => {
+              setPhotoError(null);
+              setPhoto(next);
+            }}
+            error={photoError}
+            disabled={saving}
+          />
 
-        <form action={formAction} className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <Label htmlFor={nameId} className="text-label">
               Name
@@ -73,7 +144,10 @@ export function ProfileCard({ profile }: ProfileCardProps) {
               autoComplete="name"
               placeholder="Your account"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                setNameError(null);
+              }}
               aria-invalid={hasError || undefined}
               aria-describedby={hasError ? `${hintId} ${errorId}` : hintId}
             />
@@ -81,46 +155,43 @@ export function ProfileCard({ profile }: ProfileCardProps) {
               Only you see this. Finders never do.
             </p>
             {hasError && (
-              <p id={errorId} role="alert" className="text-small text-destructive">
-                {state.message}
+              <p
+                id={errorId}
+                role="alert"
+                className="flex items-center gap-1.5 text-small text-destructive"
+              >
+                <AlertCircle aria-hidden="true" strokeWidth={1.75} className="size-4 shrink-0" />
+                <span>{nameError}</span>
               </p>
             )}
           </div>
-
-          <Button type="submit" disabled={pending} className="w-fit">
-            {pending ? "Saving…" : "Save name"}
-          </Button>
         </form>
 
-        <div className="flex flex-col gap-2 border-t pt-4">
+        <div className="flex flex-col gap-2 border-t pt-5">
           <span className="text-label">Email</span>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-base text-foreground break-all">
               {profile.email}
             </p>
-            {!changingEmail && (
-              <Button
-                ref={changeButtonRef}
-                type="button"
-                variant="link"
-                aria-expanded={false}
-                onClick={() => setChangingEmail(true)}
-                className="min-h-11 min-w-11 text-small font-medium"
-              >
-                Change
-              </Button>
-            )}
+            <ChangeEmailDialog />
           </div>
-          {changingEmail && (
-            <ChangeEmailForm
-              onCancel={() => {
-                setChangingEmail(false);
-                requestAnimationFrame(() => changeButtonRef.current?.focus());
-              }}
-            />
-          )}
         </div>
       </CardContent>
+      <CardFooter className="flex-wrap justify-between gap-3">
+        <p className="text-small text-muted-foreground">
+          {dirty ? "You have unsaved changes." : "All changes saved."}
+        </p>
+        <div className="ml-auto flex items-center gap-2">
+          {dirty && !saving && (
+            <Button type="button" variant="ghost" onClick={handleDiscard}>
+              Discard
+            </Button>
+          )}
+          <Button type="submit" form={profileFormId} disabled={saving || !dirty}>
+            {saving ? "Saving…" : "Save"}
+          </Button>
+        </div>
+      </CardFooter>
     </Card>
   );
 }
