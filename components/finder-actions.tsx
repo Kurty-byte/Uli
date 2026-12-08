@@ -102,7 +102,7 @@ export function FinderActions({ chatHref }: { chatHref: string }) {
                 aria-describedby="finder-count"
               />
               <div className="flex items-center justify-between gap-2">
-                <Button type="button" variant="ghost" size="icon-sm" aria-label="Add a photo" onClick={() => toast("Photo upload is coming soon.")}>
+                <Button type="button" variant="ghost" size="icon-sm" aria-label="Add a photo" onClick={() => toast.info("Photo upload is coming soon.")}>
                   <Camera aria-hidden="true" strokeWidth={1.75} />
                 </Button>
                 <span id="finder-count" className="text-small text-muted-foreground tabular-nums">
