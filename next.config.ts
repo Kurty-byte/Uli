@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  allowedDevOrigins: [
+    "uli.velascokvm.me",
+  ],
 };
 
 export default nextConfig;
