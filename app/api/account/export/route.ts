@@ -3,11 +3,34 @@ import { createClient } from "@/lib/supabase/server";
 
 const SIGNED_URL_TTL_SECONDS = 86_400;
 
-// shortcut: item/message photo URLs, add when the photos bucket exists
-function withPhotoUrl<T extends { photo_path: string | null }>(
+async function withSignedPhotoUrls<T extends { photo_path: string | null }>(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  bucket: "item-photos" | "message-photos",
   rows: T[],
-): Array<T & { photo_url: string | null }> {
-  return rows.map((row) => ({ ...row, photo_url: null }));
+): Promise<Array<T & { photo_url: string | null }>> {
+  const paths = rows
+    .map((r) => r.photo_path)
+    .filter((p): p is string => Boolean(p));
+
+  if (paths.length === 0) {
+    return rows.map((row) => ({ ...row, photo_url: null }));
+  }
+
+  const { data } = await supabase.storage
+    .from(bucket)
+    .createSignedUrls(paths, SIGNED_URL_TTL_SECONDS);
+
+  const urlMap = new Map<string, string>();
+  for (const entry of data ?? []) {
+    if (entry.path && entry.signedUrl) {
+      urlMap.set(entry.path, entry.signedUrl);
+    }
+  }
+
+  return rows.map((row) => ({
+    ...row,
+    photo_url: row.photo_path ? (urlMap.get(row.photo_path) ?? null) : null,
+  }));
 }
 
 function unauthenticatedResponse() {
@@ -111,11 +134,11 @@ export async function GET() {
       createdAt: profileRes.data?.created_at ?? user.created_at,
     },
     avatar,
-    items: withPhotoUrl(itemsRes.data ?? []),
+    items: await withSignedPhotoUrls(supabase, "item-photos", itemsRes.data ?? []),
     tags: tagsRes.data ?? [],
     scans: scansRes.data ?? [],
     conversations: conversationsRes.data ?? [],
-    messages: withPhotoUrl(messagesRes.data ?? []),
+    messages: await withSignedPhotoUrls(supabase, "message-photos", messagesRes.data ?? []),
   };
 
   return new NextResponse(JSON.stringify(payload, null, 2), {

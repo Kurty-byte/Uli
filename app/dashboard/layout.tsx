@@ -1,9 +1,10 @@
 import { Suspense } from "react";
-import { conversations } from "@/lib/demo-data";
+import { getUnreadConversationCount } from "@/lib/chat/data";
 import { MAX_ACTIVE_TAGS } from "@/lib/limits";
 import { getActiveTagCount } from "@/lib/tags/data";
 import { Logo } from "@/components/logo";
 import { BottomNav, SidebarNav } from "@/components/dashboard-nav";
+import { MessagesLiveRefresh } from "@/components/messages-live-refresh";
 import {
   MobileHeaderSignOut,
   SignOutDialog,
@@ -44,13 +45,25 @@ function ActiveTagsMeterSkeleton() {
   );
 }
 
+async function SidebarNavLive() {
+  const unread = await getUnreadConversationCount();
+  return <SidebarNav unread={unread} />;
+}
+
+async function BottomNavLive() {
+  const unread = await getUnreadConversationCount();
+  return <BottomNav unread={unread} />;
+}
+
 export default function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
-  const unread = conversations.filter((c) => c.unread).length;
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[256px_1fr]">
+      <MessagesLiveRefresh />
       <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-r bg-card p-4 lg:flex">
         <Logo href="/dashboard" className="px-2" />
-        <SidebarNav unread={unread} />
+        <Suspense fallback={<SidebarNav unread={0} />}>
+          <SidebarNavLive />
+        </Suspense>
         <div className="mt-auto flex flex-col gap-4">
           <Suspense fallback={<ActiveTagsMeterSkeleton />}>
             <SidebarActiveTagsMeter />
@@ -75,7 +88,9 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
         </main>
       </div>
 
-      <BottomNav unread={unread} />
+      <Suspense fallback={<BottomNav unread={0} />}>
+        <BottomNavLive />
+      </Suspense>
     </div>
   );
 }

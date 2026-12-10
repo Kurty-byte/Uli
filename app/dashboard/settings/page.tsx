@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Download } from "lucide-react";
+import { getAlertPreferences } from "@/lib/chat/data";
 import { getProfile } from "@/lib/profile/data";
 import { MAX_ACTIVE_TAGS } from "@/lib/limits";
 import { getActiveTagCount } from "@/lib/tags/data";
-import { SettingSwitch } from "@/components/dashboard-actions";
+import { AlertPreferencesSwitches } from "@/components/dashboard-actions";
 import { DeleteAccountDialog } from "@/components/profile/delete-account-dialog";
 import { ProfileCard } from "@/components/profile/profile-card";
 import { SignOutDialog } from "@/components/profile/sign-out-dialog";
@@ -18,6 +19,26 @@ export const metadata: Metadata = { title: "Settings" };
 async function ProfileSection() {
   const profile = await getProfile();
   return <ProfileCard profile={profile} />;
+}
+
+async function AlertsSection() {
+  const prefs = await getAlertPreferences();
+  return (
+    <AlertPreferencesSwitches
+      defaultEmailAlerts={prefs.emailAlertsEnabled}
+      defaultScanAlerts={prefs.scanAlertsEnabled}
+    />
+  );
+}
+
+function AlertsSkeleton() {
+  return (
+    <div className="flex flex-col gap-4 py-2" aria-hidden="true">
+      <Skeleton className="h-12 w-full" />
+      <Skeleton className="h-12 w-full" />
+      <Skeleton className="h-12 w-full" />
+    </div>
+  );
 }
 
 async function TagUsageSection() {
@@ -128,10 +149,10 @@ export default function SettingsPage() {
               <CardTitle>Alerts</CardTitle>
               <CardDescription>How we tell you a tag was scanned or a finder wrote.</CardDescription>
             </CardHeader>
-            <CardContent className="divide-y">
-              <SettingSwitch label="Email alerts" hint="One email for each finder message." defaultOn />
-              <SettingSwitch label="Scan alerts" hint="Know when a tag is scanned, even with no message." defaultOn />
-              <SettingSwitch label="Push notifications" hint="Install Uli on your phone to get these." defaultOn={false} />
+            <CardContent>
+              <Suspense fallback={<AlertsSkeleton />}>
+                <AlertsSection />
+              </Suspense>
             </CardContent>
           </Card>
         </div>
