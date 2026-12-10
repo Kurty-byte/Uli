@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { AlertCircle, Mail, ShieldCheck } from "lucide-react";
-import { sendMagicLink, signIn } from "@/lib/auth";
-import { safeNext } from "@/lib/session";
-import { Button } from "@/components/ui/button";
+import { sendSignInEmail, signInWithGoogle } from "@/lib/auth/actions";
+import { safeNext } from "@/lib/safe-next";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 type Search = PageProps<"/sign-in">["searchParams"];
 
@@ -38,14 +38,18 @@ export function AuthForm({ mode, searchParams }: { mode: keyof typeof COPY; sear
         <p className="text-muted-foreground">{copy.lead}</p>
       </div>
 
-      <form action={signIn}>
+      <Suspense fallback={null}>
+        <FormError searchParams={searchParams} />
+      </Suspense>
+
+      <form action={signInWithGoogle}>
         <Suspense fallback={null}>
           <NextField searchParams={searchParams} />
         </Suspense>
-        <Button type="submit" variant="secondary" className="w-full">
+        <SubmitButton variant="secondary" className="w-full" pendingLabel="Redirecting…">
           <GoogleIcon />
           Continue with Google
-        </Button>
+        </SubmitButton>
       </form>
 
       <div className="flex items-center gap-3 text-small text-muted-foreground" aria-hidden="true">
@@ -54,7 +58,7 @@ export function AuthForm({ mode, searchParams }: { mode: keyof typeof COPY; sear
         <span className="h-px flex-1 bg-border" />
       </div>
 
-      <form action={sendMagicLink} className="flex flex-col gap-4">
+      <form action={sendSignInEmail} className="flex flex-col gap-4">
         <Suspense fallback={null}>
           <NextField searchParams={searchParams} />
         </Suspense>
@@ -73,10 +77,10 @@ export function AuthForm({ mode, searchParams }: { mode: keyof typeof COPY; sear
             </span>
           </label>
         )}
-        <Button type="submit" className="w-full">
+        <SubmitButton className="w-full" pendingLabel="Sending…">
           <Mail aria-hidden="true" strokeWidth={1.75} />
           Email me a sign-in link
-        </Button>
+        </SubmitButton>
       </form>
 
       <p className="flex items-start gap-2 rounded-md bg-accent p-4 text-small text-accent-foreground">
@@ -122,6 +126,26 @@ async function EmailField({ searchParams }: { searchParams: Search }) {
         </p>
       )}
     </>
+  );
+}
+
+async function FormError({ searchParams }: { searchParams: Search }) {
+  const { error } = await searchParams;
+  const message =
+    error === "send"
+      ? "We couldn't send the email. Wait a minute and try again."
+      : error === "link"
+        ? "That link expired or was already used. Send a new one."
+        : null;
+  if (!message) return null;
+  return (
+    <p
+      role="alert"
+      className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-small text-destructive"
+    >
+      <AlertCircle aria-hidden="true" strokeWidth={1.75} className="mt-0.5 size-4 shrink-0" />
+      <span>{message}</span>
+    </p>
   );
 }
 

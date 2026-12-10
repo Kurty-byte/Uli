@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Plus, ScanLine } from "lucide-react";
+import { ScanLine } from "lucide-react";
 import { formatWhen, getItem, tags, type Tag } from "@/lib/demo-data";
 import { StatusBadge, type Status } from "@/components/status-badge";
 import { DownloadTagsButton, LostModeSwitch, TagMenu } from "@/components/dashboard-actions";
-import { Button } from "@/components/ui/button";
+import { AddItemDialog } from "@/components/item-form-dialog";
 
 export const metadata: Metadata = { title: "Your tags" };
 
@@ -14,7 +14,6 @@ function statusOf(tag: Tag): Status {
 }
 
 export default function DashboardPage() {
-  const firstUnclaimed = tags.find((t) => t.status === "unclaimed");
   const rows = tags.map((tag) => ({ tag, item: tag.itemId ? getItem(tag.itemId) : undefined, status: statusOf(tag) }));
 
   return (
@@ -26,14 +25,7 @@ export default function DashboardPage() {
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
           <DownloadTagsButton />
-          {firstUnclaimed && (
-            <Button asChild variant="secondary">
-              <Link href={`/claim/${firstUnclaimed.code}`}>
-                <Plus aria-hidden="true" strokeWidth={1.75} />
-                Add item
-              </Link>
-            </Button>
-          )}
+          <AddItemDialog />
         </div>
       </div>
 
@@ -46,7 +38,7 @@ export default function DashboardPage() {
                 <ItemName tag={tag} name={item?.name} />
                 <StatusBadge status={status} />
               </div>
-              {item && <TagMenu itemId={item.id} itemName={item.name} />}
+              {item && <TagMenu item={item} />}
             </div>
             <dl className="grid grid-cols-2 gap-2 text-small">
               <div>
@@ -90,7 +82,7 @@ export default function DashboardPage() {
                     <span className="text-small text-muted-foreground">—</span>
                   )}
                 </td>
-                <td className="px-6 py-3 text-right">{item && <TagMenu itemId={item.id} itemName={item.name} />}</td>
+                <td className="px-6 py-3 text-right">{item && <TagMenu item={item} />}</td>
               </tr>
             ))}
           </tbody>

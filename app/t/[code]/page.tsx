@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { AlertCircle, CircleSlash, Gift, ScanLine, ShieldCheck } from "lucide-react";
 import { conversations, getItem, getTagByCode, type Item } from "@/lib/demo-data";
 import { Logo } from "@/components/logo";
+import { TagSticker } from "@/components/tag-sticker";
 import { FinderActions } from "@/components/finder-actions";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -39,13 +40,13 @@ async function TagScreen({ params }: { params: Promise<{ code: string }> }) {
 
   if (tag.status === "unclaimed") return <ClaimIntro code={tag.code} />;
   const item = getItem(tag.itemId!);
-  if (tag.status === "disabled" || !item) return <DisabledTag />;
+  if (tag.status === "disabled" || !item) return <DisabledTag code={tag.code} />;
 
   const chat = conversations.find((c) => c.tagCode === tag.code) ?? conversations[0];
-  return <FinderView item={item} chatHref={`/c/${chat.id}?as=finder`} />;
+  return <FinderView code={tag.code} item={item} chatHref={`/c/${chat.id}?as=finder`} />;
 }
 
-function FinderView({ item, chatHref }: { item: Item; chatHref: string }) {
+function FinderView({ code, item, chatHref }: { code: string; item: Item; chatHref: string }) {
   return (
     <>
       {item.lostAt && (
@@ -55,7 +56,11 @@ function FinderView({ item, chatHref }: { item: Item; chatHref: string }) {
         </p>
       )}
       <div className="flex flex-col gap-3">
-        <p className="text-small text-muted-foreground">You found something that belongs to someone. Help them get it back.</p>
+        {/* The trust line leads: it is what a finder reads first. */}
+        <div className="flex items-center gap-3">
+          <TagSticker code={code} variant="mark" className="size-11" />
+          <p className="font-medium">You found something that belongs to someone. Help them get it back.</p>
+        </div>
         <h1 className="text-h1">{item.name}</h1>
         {item.ownerMessage && <p className="text-body-lg">“{item.ownerMessage}”</p>}
       </div>
@@ -70,7 +75,7 @@ function FinderView({ item, chatHref }: { item: Item; chatHref: string }) {
         <ShieldCheck aria-hidden="true" strokeWidth={1.75} className="size-5 shrink-0" />
         Your contact details stay private. No app or account needed.
       </p>
-      <TrustNote />
+      <TrustNote code={code} />
     </>
   );
 }
@@ -89,26 +94,26 @@ function ClaimIntro({ code }: { code: string }) {
       <Button asChild size="lg" className="w-full">
         <Link href={`/claim/${code}`}>Claim this tag</Link>
       </Button>
-      <TrustNote />
+      <TrustNote code={code} />
     </div>
   );
 }
 
-function DisabledTag() {
+function DisabledTag({ code }: { code: string }) {
   return (
     <div className="flex flex-1 flex-col justify-center gap-4">
       <CircleSlash aria-hidden="true" strokeWidth={1.75} className="size-10 text-muted-foreground" />
       <h1 className="text-h1">This tag is turned off.</h1>
       <p className="text-muted-foreground">The owner no longer uses this tag. If you found an item, hand it to a guard post or a store nearby.</p>
-      <TrustNote />
+      <TrustNote code={code} />
     </div>
   );
 }
 
-function TrustNote() {
+function TrustNote({ code }: { code: string }) {
   return (
     <p className="mt-auto pt-4 text-center text-small text-muted-foreground">
-      You scanned an Uli tag.
+      You scanned Uli tag <span className="font-medium tracking-wide text-foreground">{code}</span>.
       <br />
       uli.vercel.app ·{" "}
       <Link href="/#how-it-works" className="underline underline-offset-4 hover:text-foreground">How it works</Link>

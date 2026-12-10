@@ -3,9 +3,10 @@
 // shortcut: these controls only change local state and show a toast, wire to the API routes later.
 import { useId, useState } from "react";
 import type * as React from "react";
-import Link from "next/link";
 import { toast } from "sonner";
 import { CircleSlash, Download, MoreVertical, Pencil, Printer } from "lucide-react";
+import type { Item } from "@/lib/demo-data";
+import { EditItemDialog } from "@/components/item-form-dialog";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -19,7 +20,7 @@ export function DownloadTagsButton({ className }: { className?: string }) {
   return (
     <Button
       className={className}
-      onClick={() => toast("Tag sheet PDF is coming soon.", { description: "This demo doesn't generate PDFs yet." })}
+      onClick={() => toast.info("Tag sheet PDF is coming soon.", { description: "This demo doesn't generate PDFs yet." })}
     >
       <Download aria-hidden="true" strokeWidth={1.75} />
       Download tags
@@ -37,7 +38,8 @@ export function LostModeSwitch({ itemName, defaultOn }: { itemName: string; defa
         checked={on}
         onCheckedChange={(v) => {
           setOn(v);
-          toast(v ? `${itemName} is in lost mode.` : `Lost mode is off for ${itemName}.`, {
+          const notify = v ? toast.warning : toast.success;
+          notify(v ? `${itemName} is in lost mode.` : `Lost mode is off for ${itemName}.`, {
             description: v ? "Finders now see a “reported lost” banner." : undefined,
           });
         }}
@@ -47,40 +49,44 @@ export function LostModeSwitch({ itemName, defaultOn }: { itemName: string; defa
   );
 }
 
-export function TagMenu({ itemId, itemName }: { itemId: string; itemName: string }) {
+export function TagMenu({ item }: { item: Item }) {
+  const [editOpen, setEditOpen] = useState(false);
+
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label={`More actions for ${itemName}`}>
-          <MoreVertical aria-hidden="true" strokeWidth={1.75} />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-48">
-        <DropdownMenuItem asChild className="min-h-11">
-          <Link href={`/dashboard/items/${itemId}`}>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon-sm" aria-label={`More actions for ${item.name}`}>
+            <MoreVertical aria-hidden="true" strokeWidth={1.75} />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="min-w-48">
+          <DropdownMenuItem className="min-h-11" onSelect={() => setEditOpen(true)}>
             <Pencil aria-hidden="true" strokeWidth={1.75} />
             Edit item
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem className="min-h-11" onSelect={() => toast("Reprint is coming soon.")}>
-          <Printer aria-hidden="true" strokeWidth={1.75} />
-          Reprint tag
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          variant="destructive"
-          className="min-h-11"
-          onSelect={() => toast(`Tag for ${itemName} disabled (demo).`)}
-        >
-          <CircleSlash aria-hidden="true" strokeWidth={1.75} />
-          Disable tag
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          </DropdownMenuItem>
+          <DropdownMenuItem className="min-h-11" onSelect={() => toast.info("Reprint is coming soon.")}>
+            <Printer aria-hidden="true" strokeWidth={1.75} />
+            Reprint tag
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            variant="destructive"
+            className="min-h-11"
+            onSelect={() => toast.warning(`Tag for ${item.name} disabled (demo).`)}
+          >
+            <CircleSlash aria-hidden="true" strokeWidth={1.75} />
+            Disable tag
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <EditItemDialog item={item} open={editOpen} onOpenChange={setEditOpen} />
+    </>
   );
 }
 
 export function ToastButton({ message, ...props }: React.ComponentProps<typeof Button> & { message: string }) {
-  return <Button {...props} onClick={() => toast(message)} />;
+  return <Button {...props} onClick={() => toast.info(message)} />;
 }
 
 export function SettingSwitch({ label, hint, defaultOn }: { label: string; hint: string; defaultOn: boolean }) {
@@ -91,7 +97,7 @@ export function SettingSwitch({ label, hint, defaultOn }: { label: string; hint:
         <label htmlFor={id} className="text-label">{label}</label>
         <p className="text-small text-muted-foreground">{hint}</p>
       </div>
-      <Switch id={id} defaultChecked={defaultOn} onCheckedChange={(v) => toast(`${label} ${v ? "on" : "off"}.`)} />
+      <Switch id={id} defaultChecked={defaultOn} onCheckedChange={(v) => (v ? toast.success : toast.info)(`${label} ${v ? "on" : "off"}.`)} />
     </div>
   );
 }

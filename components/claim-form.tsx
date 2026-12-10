@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowLeft, Camera, Gift } from "lucide-react";
+import { useTopLoading } from "@/lib/top-loader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +17,7 @@ export function ClaimForm({ code }: { code: string }) {
   const [step, setStep] = useState<3 | 4>(3);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
+  useTopLoading(busy);
 
   function submit(e: React.SyntheticEvent) {
     e.preventDefault();
@@ -46,7 +48,7 @@ export function ClaimForm({ code }: { code: string }) {
         </div>
         <div className="flex flex-col gap-2">
           <span className="text-label">Photo (optional)</span>
-          <Button type="button" variant="secondary" className="w-fit" onClick={() => toast("Photo upload is coming soon.")}>
+          <Button type="button" variant="secondary" className="w-fit" onClick={() => toast.info("Photo upload is coming soon.")}>
             <Camera aria-hidden="true" strokeWidth={1.75} />
             Add a photo
           </Button>

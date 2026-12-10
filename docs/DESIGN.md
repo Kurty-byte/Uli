@@ -182,12 +182,12 @@ Style is **flat**: no gradients on UI elements, no glassmorphism, no heavy shado
 - Simple, flat illustrations of **tagged everyday items**: backpacks, school IDs, keys, umbrellas, laptops, tumblers.
 - Two-tone using dusty blue 600 and dusty blue 100, with fog 900 outlines and an occasional honey 300 highlight.
 - No stock photos of people, no realistic faces, no clip-art mascots.
-- The QR tag motif (a small rounded square with a QR pattern) can recur as a visual anchor.
+- **The tag is the signature.** The on-screen sticker (`TagSticker`, the printed sticker of 7.6 drawn in the UI) is the one recurring visual anchor: the landing hero shows it full size inside a dashed cut line, and the finder page shows its QR-only `mark` beside the opening line. It is always black on white, in both themes, because that is what the real sticker looks like. Its QR pattern is decorative and does not scan.
 
 ### 5.3 Logo usage
 
 - Wordmark "uli" in Plus Jakarta Sans 700, lowercase, dusty blue 600 on light and dusty blue 300 on dark.
-- Optional mark: a rounded tag shape with a small house-shaped notch ("go home").
+- Mark: two dusty blue hands cupping a honey luggage tag with a QR on it (`public/uli-logo-1.svg`). It sits left of the wordmark at 32px.
 - Minimum clear space equal to the height of the letter "u". Never place the logo on busy photos.
 
 ---
@@ -252,6 +252,7 @@ Pill shape, `caption` text, 4px icon gap, height 24px.
 ### 6.7 Dialog, Sheet and Toast
 
 - On mobile, use a **bottom sheet** (`Drawer`) instead of a centered dialog.
+- Triggered secondary forms (such as change email, confirmations, and quick-edit forms) open in a bottom `Drawer` on mobile (`< 768px`) and a centered `Dialog` on desktop (`>= 768px`), rather than expanding inline inside a card. If the form has unsaved input, tapping outside, swiping down, or pressing Escape must prompt `"Discard changes?"` instead of discarding input silently.
 - Dialogs: radius 16px, max width 440px, one primary and one secondary action, primary on the right (desktop) or on top (mobile stack).
 - Toasts: bottom center on mobile, bottom right on desktop; auto-dismiss after 4 seconds; never the only place a critical message appears.
 

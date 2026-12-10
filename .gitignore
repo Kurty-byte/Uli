@@ -46,5 +46,6 @@ next-env.d.ts
 .claude/
 
 # workflow
-docs/temp/
+/docs/temp/
 /docs/handoff
+/docs/task

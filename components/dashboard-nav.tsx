@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MessageCircle, Settings, Tag } from "lucide-react";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/dashboard", label: "Tags", icon: Tag },
@@ -61,31 +61,47 @@ export const SidebarNav = withPathname(function SidebarLinks({ unread, isActive 
 });
 
 export const BottomNav = withPathname(function BottomLinks({ unread, isActive }) {
+  const activeIndex = NAV.findIndex(({ href }) => isActive(href));
+
   return (
     <nav
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <ul className="mx-auto grid max-w-md grid-cols-3">
-        {NAV.map(({ href, label, icon: Icon }) => (
-          <li key={href}>
-            <Link
-              href={href}
-              aria-current={isActive(href) ? "page" : undefined}
-              className={cn(
-                "relative flex h-16 flex-col items-center justify-center gap-1 text-caption transition-colors duration-150",
-                isActive(href) ? "text-primary" : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <Icon aria-hidden="true" strokeWidth={1.75} className="size-6" />
-              {label}
-              {href === "/dashboard/messages" && unread > 0 && (
-                <UnreadCount n={unread} className="absolute top-2 left-1/2 ml-2" />
-              )}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <div className="relative mx-auto max-w-md">
+        {activeIndex >= 0 && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-0 flex w-1/3 justify-center transition-transform duration-200 ease-out motion-reduce:transition-none"
+            style={{ transform: `translateX(${activeIndex * 100}%)` }}
+          >
+            <span className="h-[3px] w-12 rounded-b-full bg-primary" />
+          </div>
+        )}
+        <ul className="grid grid-cols-3">
+          {NAV.map(({ href, label, icon: Icon }) => {
+            const active = isActive(href);
+            return (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "relative flex h-16 flex-col items-center justify-center gap-1 text-caption transition-colors duration-150",
+                    active ? "font-semibold text-primary" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <Icon aria-hidden="true" strokeWidth={active ? 2.25 : 1.75} className="size-6" />
+                  {label}
+                  {href === "/dashboard/messages" && unread > 0 && (
+                    <UnreadCount n={unread} className="absolute top-2 left-1/2 ml-2" />
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </nav>
   );
 });

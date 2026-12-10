@@ -21,6 +21,27 @@ await db.exec(`
   grant usage on schema public to anon, authenticated, service_role;
   alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
   alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+  create schema storage;
+  create table storage.buckets (
+    id text primary key,
+    name text,
+    public bool,
+    file_size_limit bigint,
+    allowed_mime_types text[]
+  );
+  create table storage.objects (
+    id uuid default gen_random_uuid() primary key,
+    bucket_id text,
+    name text,
+    owner uuid
+  );
+  alter table storage.objects enable row level security;
+  create function storage.foldername(name text) returns text[] language sql immutable as
+    $$ select trim_array(string_to_array(name, '/'), 1) $$;
+  grant usage on schema storage to authenticated, service_role;
+  grant select on storage.buckets to authenticated;
+  grant select, insert, update, delete on storage.objects to authenticated;
+  grant execute on function storage.foldername(text) to authenticated;
 `)
 // pending/ holds P2 migrations not pushed yet; apply them last so they stay tested.
 const files = [
@@ -117,6 +138,16 @@ await as(B, async () => {
   await fails(`update items set owner_id = '${B}', team_id = null where team_id is not null`, /permission denied/)
   await fails(`update items set owner_id = null, team_id = '${globalThis.teamId}' where owner_id = '${B}'`, /permission denied/)
 })
+
+await db.exec(`insert into storage.objects (bucket_id, name) values ('avatars', '${B}/avatar.webp')`)
+await fails(`update profiles set avatar_path = '${B}/avatar.webp' where id = '${A}'`, /avatar_path/)
+await as(A, async () => {
+  await db.exec(`update profiles set avatar_path = '${A}/avatar.webp' where id = '${A}'`)
+  await db.exec(`insert into storage.objects (bucket_id, name) values ('avatars', '${A}/avatar.webp')`)
+  await fails(`insert into storage.objects (bucket_id, name) values ('avatars', '${B}/avatar.webp')`)
+  assert.equal(await count(`storage.objects where name like '${B}/%'`), 0)
+})
+assert.equal((await db.query(`select public from storage.buckets where id='avatars'`)).rows[0].public, false)
 
 await db.exec(`set role anon`)
 for (const t of ['profiles', 'items', 'tags', 'scans', 'conversations', 'messages', 'teams', 'subscriptions'])

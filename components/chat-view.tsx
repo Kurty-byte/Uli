@@ -5,7 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { ArrowLeft, Camera, CircleCheck, MapPin, SendHorizontal, ShieldCheck, X } from "lucide-react";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import type { Conversation, Message } from "@/lib/demo-data";
 import { formatWhen } from "@/lib/demo-data";
 import { StatusBadge } from "@/components/status-badge";
@@ -113,10 +113,10 @@ export function ChatView({ conversation, itemName, viewer }: { conversation: Con
       </ol>
 
       <form onSubmit={send} className="flex items-center gap-2 border-t bg-card px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-        <Button type="button" variant="ghost" size="icon-sm" aria-label="Add a photo" onClick={() => toast("Photo upload is coming soon.")}>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label="Add a photo" onClick={() => toast.info("Photo upload is coming soon.")}>
           <Camera aria-hidden="true" strokeWidth={1.75} />
         </Button>
-        <Button type="button" variant="ghost" size="icon-sm" aria-label="Share my location" onClick={() => toast("Location sharing is coming soon.")}>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label="Share my location" onClick={() => toast.info("Location sharing is coming soon.")}>
           <MapPin aria-hidden="true" strokeWidth={1.75} />
         </Button>
         <label htmlFor="chat-input" className="sr-only">Write a message</label>

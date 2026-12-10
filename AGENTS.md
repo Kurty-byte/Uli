@@ -6,6 +6,22 @@ Before making any **major or moderate decision** (such as architecture, data mod
 - Ask targeted, probing questions (with recommended options and trade-offs) until shared understanding is reached, then implement.
 - Only skip asking for trivial, unambiguous, or strictly mechanical changes.
 
+## Triggered Forms Use Drawer / Dialog
+
+Any triggered secondary form (such as change email, delete account, sign out confirmation, or quick-edit forms opened from a button) must open in a bottom `Drawer` on mobile (`< 768px`) and a centered `Dialog` on desktop (`>= 768px`) per `docs/DESIGN.md` §6.7 — never expanded inline inside a card. When the form has unsaved input, accidental dismissal (tapping outside, swiping down, pressing Escape) must not close it silently; show `DiscardConfirmDialog` (`"Discard changes?"`).
+
+## Handoffs Go in `docs/handoff`
+
+Always save session handoff documents (including `/handoff`) inside `docs/handoff/` using the naming pattern `YYYY-MM-DD-<topic>-handoff.md` instead of the OS temporary directory.
+
+## Atomic Domain Commits
+
+Whenever asked to commit changes, group them atomically by domain in dependency order and preview the commit messages before committing:
+
+- **Format**: Conventional Commits (`type(scope): subject` or `type: subject`), imperative mood, lowercase after type, no trailing period, subject ≤ 50 chars.
+- **Body**: Include a crisp 2–4 line body wrapped at ~72 chars explaining *why* and the key scope of the change.
+- **Atomicity**: Split mixed-domain files by hunk when needed so every commit is self-contained and buildable.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

@@ -4,10 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { formatWhen, getItem, tagsForItem } from "@/lib/demo-data";
-import { ItemForm } from "@/components/item-form";
+import { EditItemDialog } from "@/components/item-form-dialog";
 import { LostModeSwitch } from "@/components/dashboard-actions";
 import { StatusBadge } from "@/components/status-badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "Edit item" };
@@ -48,8 +48,32 @@ async function ItemDetail({ params }: { params: Promise<{ id: string }> }) {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Item details</CardTitle></CardHeader>
-        <CardContent><ItemForm item={item} /></CardContent>
+        <CardHeader>
+          <CardTitle>Item details</CardTitle>
+          <CardAction>
+            <EditItemDialog item={item} />
+          </CardAction>
+        </CardHeader>
+        <CardContent>
+          <dl className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <dt className="text-small text-muted-foreground">Item name</dt>
+              <dd className="text-body font-medium text-foreground">{item.name}</dd>
+            </div>
+            <div className="flex flex-col gap-1">
+              <dt className="text-small text-muted-foreground">Message to the finder</dt>
+              <dd className="text-body text-foreground">
+                {item.ownerMessage || <span className="text-muted-foreground">None set</span>}
+              </dd>
+            </div>
+            <div className="flex flex-col gap-1">
+              <dt className="text-small text-muted-foreground">Reward note</dt>
+              <dd className="text-body text-foreground">
+                {item.rewardNote || <span className="text-muted-foreground">None set</span>}
+              </dd>
+            </div>
+          </dl>
+        </CardContent>
       </Card>
 
       <Card>
