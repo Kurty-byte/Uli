@@ -3,7 +3,7 @@ import { Logo } from "@/components/logo";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col bg-dot-grid">
       <header className="mx-auto flex w-full max-w-[480px] items-center px-4 pt-4 sm:px-6">
         <Logo />
       </header>

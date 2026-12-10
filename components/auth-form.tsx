@@ -12,14 +12,12 @@ type Search = PageProps<"/sign-in">["searchParams"];
 const COPY = {
   "sign-in": {
     title: "Sign in to Uli",
-    lead: "We'll email you a link. No password to remember.",
     switchText: "New to Uli?",
     switchLabel: "Create an account",
     switchHref: "/sign-up",
   },
   "sign-up": {
     title: "Get your free tags",
-    lead: "Make an account to print tags and get messages from finders.",
     switchText: "Already have an account?",
     switchLabel: "Sign in",
     switchHref: "/sign-in",
@@ -29,14 +27,13 @@ const COPY = {
 export function AuthForm({ mode, searchParams }: { mode: keyof typeof COPY; searchParams: Search }) {
   const copy = COPY[mode];
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6 rounded-xl border bg-card p-6 shadow-sm sm:p-8 dark:shadow-none">
       <Suspense fallback={null}>
         <ClaimStep searchParams={searchParams} />
       </Suspense>
-      <div className="flex flex-col gap-2">
-        <h1 className="text-h1">{copy.title}</h1>
-        <p className="text-muted-foreground">{copy.lead}</p>
-      </div>
+      <h1 className="font-display text-h1 font-semibold tracking-tight">
+        {copy.title}
+      </h1>
 
       <Suspense fallback={null}>
         <FormError searchParams={searchParams} />
@@ -83,8 +80,8 @@ export function AuthForm({ mode, searchParams }: { mode: keyof typeof COPY; sear
         </SubmitButton>
       </form>
 
-      <p className="flex items-start gap-2 rounded-md bg-accent p-4 text-small text-accent-foreground">
-        <ShieldCheck aria-hidden="true" strokeWidth={1.75} className="size-5 shrink-0" />
+      <p className="flex items-start gap-2.5 rounded-lg border border-primary/15 bg-surface-warm p-3.5 text-small text-foreground">
+        <ShieldCheck aria-hidden="true" strokeWidth={1.75} className="size-5 shrink-0 text-primary" />
         Finders never see your email or name.
       </p>
 

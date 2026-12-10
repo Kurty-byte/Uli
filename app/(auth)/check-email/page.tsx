@@ -18,10 +18,14 @@ type Search = PageProps<"/check-email">["searchParams"];
 
 export default function Page({ searchParams }: PageProps<"/check-email">) {
   return (
-    <div className="flex flex-col gap-6">
-      <MailCheck aria-hidden="true" strokeWidth={1.75} className="size-10 text-primary" />
+    <div className="flex flex-col gap-6 rounded-xl border bg-card p-6 shadow-sm sm:p-8 dark:shadow-none">
+      <span className="flex size-12 items-center justify-center rounded-full bg-accent text-primary">
+        <MailCheck aria-hidden="true" strokeWidth={1.75} className="size-6" />
+      </span>
       <div className="flex flex-col gap-2">
-        <h1 className="text-h1">Check your email</h1>
+        <h1 className="font-display text-h1 font-semibold tracking-tight">
+          Check your email
+        </h1>
         <Suspense fallback={<p className="text-muted-foreground">We sent you a sign-in link.</p>}>
           <SentTo searchParams={searchParams} />
         </Suspense>
