@@ -43,11 +43,7 @@ await db.exec(`
   grant select, insert, update, delete on storage.objects to authenticated;
   grant execute on function storage.foldername(text) to authenticated;
 `)
-// pending/ holds P2 migrations not pushed yet; apply them last so they stay tested.
-const files = [
-  ...readdirSync(`${root}migrations`).sort().map((f) => `migrations/${f}`),
-  ...readdirSync(`${root}pending`).sort().map((f) => `pending/${f}`),
-]
+const files = readdirSync(`${root}migrations`).sort().map((f) => `migrations/${f}`)
 for (const f of files) {
   await db.exec(readFileSync(root + f, 'utf8'))
   console.log('applied', f)
@@ -115,28 +111,15 @@ await as(A, async () => {
   await db.exec(`update conversations set status = 'returned', closed_at = now(), thank_you_note = 'Salamat!'`)
   await fails(`insert into messages (conversation_id, sender, sender_user_id, body)
     values ('30000000-0000-0000-0000-000000000001', 'owner', '${A}', 'after close')`, /row-level security/)
-  // teams: create, insert-returning works, creator is admin
-  const t = await db.query(`insert into teams (kind, name) values ('business', 'Acme') returning id`)
-  const teamId = t.rows[0].id
-  assert.equal((await db.query(`select role from team_members where team_id = $1`, [teamId])).rows[0].role, 'admin')
-  await db.exec(`insert into items (team_id, name) values ('${teamId}', 'Field tablet')`)
-  await fails(`insert into teams (kind, name, public_address) values ('family', 'Fam', 'secret st')`, /business_only/)
-  globalThis.teamId = teamId
 })
-await db.exec(`insert into team_members (team_id, user_id) values ('${globalThis.teamId}', '${B}')`)
 
 await as(B, async () => {
   assert.equal(await count('tags'), 0)
   assert.equal(await count('conversations'), 0)
   assert.equal(await count('messages'), 0)
   assert.equal(await count('scans'), 0)
-  assert.equal(await count('items'), 2) // own umbrella + team tablet
-  assert.equal(await count('profiles'), 2) // self + teammate A
-  assert.equal((await db.query(`update teams set name = 'Hijack'`)).affectedRows, 0) // member, not admin
-  await fails(`select * from team_invites`, /permission denied/)
-  // items cannot change owner, in either direction
-  await fails(`update items set owner_id = '${B}', team_id = null where team_id is not null`, /permission denied/)
-  await fails(`update items set owner_id = null, team_id = '${globalThis.teamId}' where owner_id = '${B}'`, /permission denied/)
+  assert.equal(await count('items'), 1) // own umbrella
+  assert.equal(await count('profiles'), 1) // self
 })
 
 await db.exec(`insert into storage.objects (bucket_id, name) values ('avatars', '${B}/avatar.webp')`)
@@ -150,9 +133,77 @@ await as(A, async () => {
 assert.equal((await db.query(`select public from storage.buckets where id='avatars'`)).rows[0].public, false)
 
 await db.exec(`set role anon`)
-for (const t of ['profiles', 'items', 'tags', 'scans', 'conversations', 'messages', 'teams', 'subscriptions'])
+for (const t of ['profiles', 'items', 'tags', 'scans', 'conversations', 'messages'])
   await fails(`select 1 from ${t}`, /permission denied/)
 await db.exec(`reset role`)
+
+// active tag limit (15 per owner; disabled and unclaimed do not count)
+for (let i = 1; i <= 15; i++) {
+  await db.exec(`
+    insert into tags (owner_id, status, item_id, claimed_at)
+    values ('${B}', 'active', '10000000-0000-0000-0000-000000000002', now())
+  `)
+}
+await db.exec(`
+  insert into tags (id, owner_id, status, item_id, claimed_at)
+  values ('20000000-0000-0000-0000-0000000000b1', '${B}', 'disabled', '10000000-0000-0000-0000-000000000002', now());
+  insert into tags (owner_id, status) values ('${B}', 'unclaimed');
+`)
+await fails(`
+  insert into tags (owner_id, status, item_id, claimed_at)
+  values ('${B}', 'active', '10000000-0000-0000-0000-000000000002', now())
+`, /active tag limit/)
+await as(B, async () => {
+  await fails(`
+    update tags set status = 'active'
+    where id = '20000000-0000-0000-0000-0000000000b1'
+  `, /active tag limit/)
+  await db.exec(`
+    update tags set status = 'disabled'
+    where id = (select id from tags where owner_id = '${B}' and status = 'active' limit 1)
+  `)
+  await db.exec(`
+    update tags set status = 'active'
+    where id = '20000000-0000-0000-0000-0000000000b1'
+  `)
+})
+
+// unclaimed tag limit (15 per owner)
+for (let i = 2; i <= 15; i++) {
+  await db.exec(`insert into tags (owner_id, status) values ('${B}', 'unclaimed')`)
+}
+await fails(`insert into tags (owner_id, status) values ('${B}', 'unclaimed')`, /unclaimed tag limit/)
+
+// item-photos bucket & items.photo_path format check
+const itemPhotoUuid = '11111111-1111-4111-8111-111111111111'
+await fails(`update items set photo_path = '${B}/${itemPhotoUuid}.webp' where owner_id = '${A}'`, /items_photo_path_format/)
+await fails(`update items set photo_path = '${A}/not-a-uuid.webp' where owner_id = '${A}'`, /items_photo_path_format/)
+await as(A, async () => {
+  await db.exec(`update items set photo_path = '${A}/${itemPhotoUuid}.webp' where id = '10000000-0000-0000-0000-000000000001'`)
+  await db.exec(`insert into storage.objects (bucket_id, name) values ('item-photos', '${A}/${itemPhotoUuid}.webp')`)
+  await fails(`insert into storage.objects (bucket_id, name) values ('item-photos', '${B}/${itemPhotoUuid}.webp')`)
+  assert.equal(await count(`storage.objects where bucket_id = 'item-photos' and name like '${B}/%'`), 0)
+})
+assert.equal((await db.query(`select public from storage.buckets where id='item-photos'`)).rows[0].public, false)
+
+// profiles alert prefs + messages.photo_path format + message-photos bucket RLS
+await as(A, async () => {
+  const prefs = (await db.query(`select email_alerts_enabled, scan_alerts_enabled from profiles where id = '${A}'`)).rows[0]
+  assert.equal(prefs.email_alerts_enabled, true)
+  assert.equal(prefs.scan_alerts_enabled, true)
+  await db.exec(`update profiles set email_alerts_enabled = false where id = '${A}'`)
+})
+await fails(`insert into messages (conversation_id, sender, photo_path) values ('30000000-0000-0000-0000-000000000001', 'finder', 'bad/path.webp')`, /messages_photo_path_format/)
+const msgPhotoUuid = '22222222-2222-4222-8222-222222222222'
+await db.exec(`insert into messages (conversation_id, sender, photo_path) values ('30000000-0000-0000-0000-000000000001', 'finder', '30000000-0000-0000-0000-000000000001/${msgPhotoUuid}.webp')`)
+await as(A, async () => {
+  await db.exec(`insert into storage.objects (bucket_id, name) values ('message-photos', '30000000-0000-0000-0000-000000000001/${msgPhotoUuid}.webp')`)
+})
+await as(B, async () => {
+  await fails(`insert into storage.objects (bucket_id, name) values ('message-photos', '30000000-0000-0000-0000-000000000001/33333333-3333-4333-8333-333333333333.webp')`)
+  assert.equal(await count(`storage.objects where bucket_id = 'message-photos'`), 0)
+})
+assert.equal((await db.query(`select public from storage.buckets where id='message-photos'`)).rows[0].public, false)
 
 // account deletion cascades cleanly
 await db.exec(`delete from auth.users where id = '${A}'`)

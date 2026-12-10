@@ -14,9 +14,13 @@ function RouteNavigationTracker() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const navActive = useRef(false);
+  const safetyTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
   const search = searchParams.toString();
 
   useEffect(() => {
+    clearTimeout(safetyTimerRef.current);
     if (navActive.current) {
       navActive.current = false;
       stopTopLoader();
@@ -24,8 +28,6 @@ function RouteNavigationTracker() {
   }, [pathname, search]);
 
   useEffect(() => {
-    let safetyTimer: ReturnType<typeof setTimeout> | undefined;
-
     function handleClick(e: MouseEvent) {
       if (
         e.defaultPrevented ||
@@ -66,8 +68,8 @@ function RouteNavigationTracker() {
       if (!navActive.current) {
         navActive.current = true;
         startTopLoader();
-        clearTimeout(safetyTimer);
-        safetyTimer = setTimeout(() => {
+        clearTimeout(safetyTimerRef.current);
+        safetyTimerRef.current = setTimeout(() => {
           if (navActive.current) {
             navActive.current = false;
             stopTopLoader();
@@ -76,10 +78,20 @@ function RouteNavigationTracker() {
       }
     }
 
+    function handlePageShow(e: PageTransitionEvent) {
+      if (e.persisted && navActive.current) {
+        clearTimeout(safetyTimerRef.current);
+        navActive.current = false;
+        stopTopLoader();
+      }
+    }
+
     document.addEventListener("click", handleClick, true);
+    window.addEventListener("pageshow", handlePageShow);
     return () => {
       document.removeEventListener("click", handleClick, true);
-      clearTimeout(safetyTimer);
+      window.removeEventListener("pageshow", handlePageShow);
+      clearTimeout(safetyTimerRef.current);
       if (navActive.current) {
         navActive.current = false;
         stopTopLoader();

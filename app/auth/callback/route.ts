@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { withAuthToastParam } from "@/lib/auth/new-account";
 import { safeNext } from "@/lib/safe-next";
+import { getRequestOrigin } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
@@ -8,13 +9,15 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get("code");
   const next = safeNext(searchParams.get("next"));
 
+  const origin = getRequestOrigin(request);
+
   if (code) {
     const supabase = await createClient();
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      return NextResponse.redirect(new URL(withAuthToastParam(next, data.user), request.url));
+      return NextResponse.redirect(new URL(withAuthToastParam(next, data.user), origin));
     }
   }
 
-  return NextResponse.redirect(new URL("/sign-in?error=link", request.url));
+  return NextResponse.redirect(new URL("/sign-in?error=link", origin));
 }

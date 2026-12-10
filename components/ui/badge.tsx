@@ -14,6 +14,7 @@ const badgeVariants = cva(
         lost: "bg-lost text-lost-foreground",
         returned: "bg-success text-success-foreground",
         unclaimed: "bg-muted text-muted-foreground",
+        expired: "bg-muted text-muted-foreground",
         disabled: "bg-border text-muted-foreground",
         outline: "border border-border text-foreground",
       },

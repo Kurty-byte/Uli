@@ -1,10 +1,11 @@
 # Uli Design System
 
-> **Uli** (Bisaya for "go home" or "return") is a privacy-first QR lost-and-found web app. Owners print free QR tags; anyone who finds a tagged item scans it and messages the owner anonymously.
+> **Uli — Private QR Return Tags.** **Uli** (Bisaya for "go home" or "return") is a privacy-first web app for printable QR return tags. Owners print free QR tags; anyone who finds a tagged item scans it and messages the owner anonymously.
 >
 > Stack: Next.js (App Router) · Tailwind CSS v4 · shadcn/ui · Lucide icons
-> Version: 1.2 · December 2026 (dusty blue palette)
+> Version: 2.0 · December 2026 (Warm Stationery & Craft)
 >
+> **2.0 changes:** Warm Linen (`#F8F5EF`) & Cotton Paper (`#FFFDFA`) light surfaces and Warm Charcoal (`#15171A`) dark surfaces · richer Dusty Denim primary (`#3B5F82` / `#8FB4D9`) · `--surface-warm` and `--honey-accent` tokens · `Fraunces` editorial display serif (`preload: false`) paired with `Plus Jakarta Sans` and `JetBrains Mono` · Soft UI Evolution multi-layer shadows + subtle dot-grid craft texture · `components/illustrations.tsx` two-tone SVG illustration kit · tactile `active:scale-[0.98]` button press, interactive card lift, and calm living Lost Mode pulse dot (disabled under `prefers-reduced-motion`).
 > **1.2 changes:** dark `destructive` fixed (old value failed as error text, 3.36:1) · chat bubbles are sender-relative with token-based text color · Plus Jakarta Sans loads as one variable file; JetBrains Mono no longer preloads on every route · dark-mode mechanism specified · shadow and type-scale tokens added to `@theme` · dark badge colors, safe-area and photo-metadata rules added.
 
 ---
@@ -21,7 +22,7 @@
 
 ## 2. Color
 
-The palette is built on a calm **dusty blue**: a muted, gray-tinted blue that feels steady and reassuring without shouting. It sits on cool **fog** neutrals, with a soft **honey** accent reserved for rewards. Red appears only for destructive actions and errors, never as a brand color.
+The palette pairs a livelier **dusty denim** (`#3B5F82` light / `#8FB4D9` dark) with **warm linen** (`#F8F5EF`) and **cotton paper** (`#FFFDFA`) surfaces, grounded by **warm charcoal** (`#15171A`) in dark mode and a **honey** accent reserved for rewards and subtle stationery warmth. Red appears only for destructive actions and errors, never as a brand color.
 
 Every text/background pair below was checked against WCAG 2.2 AA (4.5:1 for text, 3:1 for form field borders).
 
@@ -29,43 +30,45 @@ Every text/background pair below was checked against WCAG 2.2 AA (4.5:1 for text
 
 | Token | Dusty blue (primary) | Fog (neutral) | Honey (reward accent) |
 | --- | --- | --- | --- |
-| 50 | `#F3F6F9` | `#F6F7F9` | `#FBF7EF` |
-| 100 | `#E5ECF3` | `#EEF0F3` | `#F3E9D8` |
-| 200 | `#CCD9E6` | `#E2E6EA` | `#E9D6B4` |
-| 300 | `#A9BFD4` | `#CBD1D8` | `#E9C98A` |
-| 400 | `#7F9DBA` | `#9AA3AD` | `#D4AA5E` |
-| 500 | `#5F80A1` | `#6B7580` | `#B88A3A` |
-| 600 | `#4B6A8A` | `#525B66` | `#946C25` |
-| 700 | `#3E5872` | `#3F4650` | `#6B4E16` |
-| 800 | `#33475C` | `#2B3138` | `#523B10` |
-| 900 | `#2A3A4A` | `#1E2329` | `#3A2A0B` |
-| 950 | `#1A2430` | `#12161A` | `#2B2516` |
+| 50 | `#F3F6F9` | `#F8F5EF` | `#FBF7EF` |
+| 100 | `#E6EEF5` | `#EFECE5` | `#F6E9CE` |
+| 200 | `#CCD9E6` | `#E4DFD5` | `#E9D6B4` |
+| 300 | `#8FB4D9` | `#CBD1D8` | `#E9C98A` |
+| 400 | `#7F9DBA` | `#A8A59E` | `#D69E36` |
+| 500 | `#5F80A1` | `#757068` | `#B88A3A` |
+| 600 | `#3B5F82` | `#595651` | `#946C25` |
+| 700 | `#2E4D6B` | `#3F4650` | `#6E4B11` |
+| 800 | `#284460` | `#25282E` | `#523B10` |
+| 900 | `#1E2E3E` | `#1E2226` | `#3A2A0B` |
+| 950 | `#111E2B` | `#15171A` | `#2C2415` |
 
 ### 2.2 Semantic tokens
 
 | Role | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `background` | `#F6F7F9` | `#12171D` | Page background (soft fog / deep blue-black) |
-| `surface` (`card`) | `#FFFFFF` | `#1A2129` | Cards, sheets, chat area |
-| `foreground` | `#1E2329` | `#EEF0F3` | Primary text |
-| `muted-foreground` | `#525B66` | `#A3ADB8` | Secondary text, captions |
-| `muted` | `#EEF0F3` | `#222B35` | Subtle fills, skeletons |
-| `primary` | `#4B6A8A` | `#9DB8D3` | Primary buttons, links, focus |
-| `primary-foreground` | `#FFFFFF` | `#12202E` | Text on primary |
-| `primary-hover` | `#3E5872` | `#B8CCE0` | Primary hover/pressed |
-| `accent` (soft primary) | `#E5ECF3` | `#22303E` | Selected rows, soft highlights, owner chat bubble tint |
-| `accent-foreground` | `#33475C` | `#CCD9E6` | Text on accent |
-| `reward` | `#F3E9D8` bg / `#6B4E16` text | `#2B2516` bg / `#E9C98A` text | Reward notes only |
-| `success` | `#E3EFE6` bg / `#2F6B45` text | `#16261C` bg / `#8CCBA0` text | Returned status, confirmations |
-| `warning` | `#F5EBD3` bg / `#7A5312` text | `#2B2516` bg / `#E3C27A` text | Cautions, safety tips (dark bg equals `reward`: the icon and label tell them apart, and the two never share a view) |
-| `lost` | `#F6E6DC` bg / `#8A3F1E` text | `#2E1E17` bg / `#E8A98A` text | "Reported lost" status |
-| `destructive` | `#B42318` | `#F87171` | Delete, disable, error text, icons and borders |
-| `destructive-foreground` | `#FFFFFF` | `#12171D` | Text on a destructive button |
-| `border` | `#E2E6EA` | `#2A3440` | Dividers, card outlines (decorative) |
-| `input` | `#6B7580` | `#7C8794` | Form field borders (meets 3:1) |
-| `ring` | `#4B6A8A` | `#9DB8D3` | Focus ring |
+| `background` | `#F8F5EF` | `#15171A` | Page background (warm linen / warm charcoal) |
+| `surface` (`card`) | `#FFFDFA` | `#1C1F24` | Cards, sheets, chat area (cotton paper) |
+| `surface-warm` | `#F3EFE6` | `#202328` | Subtle warm hover & tinted craft surfaces |
+| `foreground` | `#1E2226` | `#F3F0EA` | Primary text |
+| `muted-foreground` | `#595651` | `#A8A59E` | Secondary text, captions |
+| `muted` | `#EFECE5` | `#25282E` | Subtle fills, skeletons |
+| `primary` | `#3B5F82` | `#8FB4D9` | Primary buttons, links, focus |
+| `primary-foreground` | `#FFFDFA` | `#111E2B` | Text on primary |
+| `primary-hover` | `#2E4D6B` | `#ABC8E5` | Primary hover/pressed |
+| `accent` (soft primary) | `#E6EEF5` | `#212E3B` | Selected rows, soft highlights, owner chat bubble tint |
+| `accent-foreground` | `#284460` | `#CFE0F0` | Text on accent |
+| `reward` | `#F6E9CE` bg / `#6E4B11` text | `#2C2415` bg / `#ECC87D` text | Reward notes only |
+| `honey-accent` | `#D69E36` | `#E0B25A` | Decorative stationery & illustration highlights |
+| `success` | `#E2F0E6` bg / `#26613D` text | `#16271D` bg / `#8AD0A2` text | Returned status, confirmations |
+| `warning` | `#F8ECD2` bg / `#7A5110` text | `#2C2415` bg / `#E5C175` text | Cautions, safety tips (dark bg equals `reward`: the icon and label tell them apart, and the two never share a view) |
+| `lost` | `#FCE9E1` bg / `#9B3B1A` text | `#301D16` bg / `#F0A688` text | "Reported lost" status |
+| `destructive` | `#B9281D` | `#F87171` | Delete, disable, error text, icons and borders |
+| `destructive-foreground` | `#FFFDFA` | `#15171A` | Text on a destructive button |
+| `border` | `#E4DFD5` | `#2E3238` | Dividers, card outlines (decorative) |
+| `input` | `#757068` | `#848078` | Form field borders (meets 3:1) |
+| `ring` | `#3B5F82` | `#8FB4D9` | Focus ring |
 
-**Checked contrast (selected):** white on primary `5.63:1` · primary text on background `5.26:1` · body text on background `14.76:1` · secondary text on white `6.89:1` · reward text on reward bg `6.40:1` · lost text on lost bg `6.15:1` · success text on success bg `5.36:1` · dark-mode primary button text `8.04:1` · dark-mode secondary text on surface `7.13:1` · input border on white `4.69:1` · error text on white `6.57:1` · dark error text on surface `5.87:1` · dark destructive button text `6.51:1` · dark input border on surface `4.45:1`.
+**Checked contrast (selected):** primary-fg on primary `6.58:1` · primary on background `6.14:1` · body text on background `14.71:1` · secondary text on card `7.19:1` · accent-fg on accent `8.59:1` · reward text on reward bg `6.52:1` · lost text on lost bg `5.89:1` · success text on success bg `6.24:1` · warning text on warning bg `5.95:1` · dark-mode primary button text `7.79:1` · dark-mode secondary text on surface `6.72:1` · input border on card `4.84:1` · error text on card `6.11:1` · dark error text on card `5.97:1` · dark input border on card `4.20:1`.
 
 In dark mode, light-tinted fills (`primary`, `destructive`) always carry **dark** foreground text. White on dark `primary` is only `2.05:1`, so never hardcode white text: use the `*-foreground` token.
 
@@ -83,10 +86,11 @@ In dark mode, light-tinted fills (`primary`, `destructive`) always carry **dark*
 
 | Role | Font | Weights | Source |
 | --- | --- | --- | --- |
+| Display & editorial headings | **Fraunces** (`SOFT` 50, `opsz` 72) | Variable (`normal`, `italic`) | Google Fonts, self-hosted via `next/font` (`preload: false`) |
 | UI and content | **Plus Jakarta Sans** | 400, 500, 700 | Google Fonts, self-hosted via `next/font` |
-| Tag codes | **JetBrains Mono** | 500 | Google Fonts, self-hosted via `next/font` |
+| Tag codes & stamp labels | **JetBrains Mono** | 500 | Google Fonts, self-hosted via `next/font` (`preload: false`) |
 
-Load the **Latin subset only** with `display: "swap"`. Plus Jakarta Sans is a variable font: load it **once as the variable file** (no `weight` array), which covers 400, 500 and 700 in one download. The finder page loads Plus Jakarta Sans only; JetBrains Mono is not preloaded (see 12.2).
+Load the **Latin subset only** with `display: "swap"`. Plus Jakarta Sans is a variable font: load it **once as the variable file** (no `weight` array), which covers 400, 500 and 700 in one download. Both `Fraunces` and `JetBrains Mono` use `preload: false` so the finder page (`/t/[code]`) downloads Plus Jakarta Sans only (see 12.2).
 
 ### 3.1 Type scale (mobile first)
 
@@ -148,10 +152,12 @@ The finder page and chat stay a **single centered column, max 480px wide**, at e
 | `radius` (base) | 12px | Buttons, inputs, cards |
 | `radius-lg` | 16px | Sheets, dialogs, hero cards |
 | `radius-full` | 9999px | Avatars, pills, chat bubbles' outer corners |
-| `shadow-sm` | `0 1px 2px rgb(30 35 41 / 0.06)` | Cards on background |
-| `shadow-md` | `0 4px 12px rgb(30 35 41 / 0.08)` | Dialogs, sticky bottom bars |
+| `shadow-sm` | `0 1px 2px rgb(30 34 38 / 0.05), 0 2px 6px -1px rgb(30 34 38 / 0.04)` | Cards on background |
+| `shadow-md` | `0 2px 4px rgb(30 34 38 / 0.05), 0 8px 20px -4px rgb(30 34 38 / 0.08)` | Dialogs, sticky bottom bars |
+| `shadow-card-hover` | `0 4px 8px rgb(30 34 38 / 0.06), 0 12px 24px -6px rgb(30 34 38 / 0.10)` | Interactive cards on hover |
+| `shadow-sticker` | `0 2px 6px rgb(30 34 38 / 0.08), 0 10px 22px -6px rgb(30 34 38 / 0.14)` | Printed `TagSticker` cutouts |
 
-Style is **flat**: no gradients on UI elements, no glassmorphism, no heavy shadows. Dark mode drops shadows and relies on surface color and borders.
+Style is **Soft UI Evolution**: warm multi-layer cardstock shadows, subtle 1px inner top highlights, and a faint dot-grid cutting-mat texture (`.bg-dot-grid`) for craft stages — no heavy drop shadows, no neon gradients, no glassmorphism. Dark mode drops shadows (`dark:shadow-none`) and relies on surface color and borders.
 
 ---
 
@@ -179,8 +185,8 @@ Style is **flat**: no gradients on UI elements, no glassmorphism, no heavy shado
 
 ### 5.2 Illustration
 
-- Simple, flat illustrations of **tagged everyday items**: backpacks, school IDs, keys, umbrellas, laptops, tumblers.
-- Two-tone using dusty blue 600 and dusty blue 100, with fog 900 outlines and an occasional honey 300 highlight.
+- Simple, flat two-tone illustrations of **tagged everyday items** and stationery craft moments live in [`components/illustrations.tsx`](file:///home/kurt/PROJECT/hobby/uli-app/components/illustrations.tsx): `BackpackTagIllustration`, `KeysTagIllustration`, `TumblerTagIllustration`, `EmptyTagsIllustration`, and `EmptyInboxIllustration`.
+- Built with semantic CSS tokens (`var(--primary)`, `var(--accent)`, `var(--honey-accent)`, `var(--card)`, `var(--foreground)`) so they automatically adapt to Light and Dark mode with zero image network weight.
 - No stock photos of people, no realistic faces, no clip-art mascots.
 - **The tag is the signature.** The on-screen sticker (`TagSticker`, the printed sticker of 7.6 drawn in the UI) is the one recurring visual anchor: the landing hero shows it full size inside a dashed cut line, and the finder page shows its QR-only `mark` beside the opening line. It is always black on white, in both themes, because that is what the real sticker looks like. Its QR pattern is decorative and does not scan.
 
@@ -203,18 +209,18 @@ All components map to shadcn/ui primitives. Every interactive component has thes
 - **Disabled:** 50% opacity, `cursor-not-allowed`, no hover change.
 - **Loading:** keep the button's width, replace the icon with a spinner, keep the label (e.g. "Sending…").
 - **Spacing between targets:** at least 8px between adjacent tappable elements.
-- **Motion:** 150ms ease-out for color and opacity; 200ms for sheets and dialogs to enter, 150ms to exit. Respect `prefers-reduced-motion`.
+- **Motion:** 150ms ease-out for color, border, and tactile `active:scale-[0.98]` button press; 200ms for sheets, dialogs, and interactive card hover lift; 320ms `rise-in` for landing entrances. Lost Mode badges use a calm 2.4s breathing pulse dot (`animate-lost-pulse`). Respect `prefers-reduced-motion`.
 - **Sticky bottom bars** (chat composer, mobile action bars): add `padding-bottom: env(safe-area-inset-bottom)` and set `scroll-padding-bottom` on the scroll container to the bar's height, so a focused field is never hidden behind the bar (WCAG 2.2, 2.4.11 Focus Not Obscured). The viewport meta includes `viewport-fit=cover`.
 
 ### 6.2 Button (`Button`)
 
 | Variant | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `primary` | bg `#4B6A8A`, text white; hover `#3E5872` | bg `#9DB8D3`, text `#12202E`; hover `#B8CCE0` | The one main action |
-| `secondary` | bg white, 1px `input` border, text foreground; hover fog 100 | bg surface, border `input`; hover `muted` | Second action ("Share my location") |
-| `ghost` | transparent, text foreground; hover fog 100 | hover `muted` | Tertiary actions, toolbars |
-| `link` | text `#4B6A8A`, underline on hover | text `#9DB8D3` | Inline links |
-| `destructive` | bg `#B42318`, text white | bg `#F87171`, text `#12171D`; hover `#FCA5A5` | Delete tag, disable tag |
+| `primary` | bg `#3B5F82`, text `#FFFDFA`; hover `#2E4D6B` | bg `#8FB4D9`, text `#111E2B`; hover `#ABC8E5` | The one main action |
+| `secondary` | bg `#FFFDFA`, 1px `input` border, text foreground; hover `surface-warm` | bg surface, border `input`; hover `surface-warm` | Second action ("Share my location") |
+| `ghost` | transparent, text foreground; hover `muted` | hover `muted` | Tertiary actions, toolbars |
+| `link` | text `#3B5F82`, underline on hover | text `#8FB4D9` | Inline links |
+| `destructive` | bg `#B9281D`, text `#FFFDFA` | bg `#F87171`, text `#15171A`; hover `#FCA5A5` | Delete tag, disable tag |
 
 Sizes: `sm` 36px height (desktop toolbars only), `md` **48px** (default), `lg` 56px (finder page main action, full width on mobile).
 
@@ -227,18 +233,19 @@ Sizes: `sm` 36px height (desktop toolbars only), `md` **48px** (default), `lg` 5
 
 ### 6.4 Card (`Card`)
 
-- Surface color, 1px `border`, radius 12px, `shadow-sm` in light mode.
+- Surface color (`--card`), 1px `border`, radius 12px, `shadow-sm` and subtle cardstock inner highlight (`ring-white/60` light / `ring-white/[0.04]` dark) in light mode.
+- Optional `interactive` prop adds hover lift (`-translate-y-0.5`), `--shadow-card-hover`, and subtle primary border tint.
 - Padding 20px mobile, 24px desktop.
 
 ### 6.5 Status badge (`Badge`)
 
 | Status | Light (bg / text) | Dark (bg / text) | Icon | Label |
 | --- | --- | --- | --- | --- |
-| Active | `#E5ECF3` / `#33475C` | `#22303E` / `#CCD9E6` (9.38:1) | `Tag` | Active |
-| Lost | `#F6E6DC` / `#8A3F1E` | `#2E1E17` / `#E8A98A` (7.97:1) | `AlertCircle` | Lost |
-| Returned | `#E3EFE6` / `#2F6B45` | `#16261C` / `#8CCBA0` (8.41:1) | `CircleCheck` | Returned |
-| Unclaimed | `#EEF0F3` / `#525B66` | `#222B35` / `#A3ADB8` (6.30:1) | `ScanLine` | Unclaimed |
-| Disabled | `#E2E6EA` / `#525B66` | `#2A3440` / `#A3ADB8` (5.55:1) | `CircleSlash` | Disabled |
+| Active | `#E6EEF5` / `#284460` | `#212E3B` / `#CFE0F0` | `Tag` | Active |
+| Lost | `#FCE9E1` / `#9B3B1A` | `#301D16` / `#F0A688` | `AlertCircle` (+ calm pulse dot) | Lost |
+| Returned | `#E2F0E6` / `#26613D` | `#16271D` / `#8AD0A2` | `CircleCheck` | Returned |
+| Unclaimed | `#EFECE5` / `#595651` | `#25282E` / `#A8A59E` | `ScanLine` | Unclaimed |
+| Disabled | `#E4DFD5` / `#595651` | `#2E3238` / `#A8A59E` | `CircleSlash` | Disabled |
 
 Pill shape, `caption` text, 4px icon gap, height 24px.
 
@@ -349,9 +356,8 @@ Sections in order:
 2. **Print → Stick → Claim:** three steps with icons.
 3. **Privacy:** what finders see vs. what stays private, as a two-column comparison.
 4. **For finders:** "Found something with an Uli tag?" with a short explanation.
-5. **Pricing:** Free, Plus and Teams cards; the Free card is visually equal, not de-emphasized.
-6. **FAQ:** accordion (`Accordion`).
-7. **Footer:** privacy notice, terms, contact.
+5. **FAQ:** accordion (`Accordion`).
+6. **Footer:** privacy notice, terms, contact.
 
 Subtle entrance animations are allowed here only (fade/slide 8px, 200ms), disabled under reduced motion.
 
@@ -369,7 +375,7 @@ Subtle entrance animations are allowed here only (fade/slide 8px, 200ms), disabl
 └─────────────────────┘
 ```
 
-- Sizes: **S 30 mm**, **M 40 mm** (default), **L 50 mm** square stickers on A4 with dashed cut lines.
+- Sizes: **S 30 mm** (compact layout without URL, 35/page), **M 40 mm** (default, 20/page), **L 55 mm** (12/page) square stickers on A4 with dashed cut lines and a `"Print at 100% (Actual size)"` footer.
 - Pure black on white; must print well on any black-and-white printer. No color is required to scan.
 - Tag codes use **Crockford Base32** (no `I`, `L`, `O`, `U`) shown as `XXXX-XXXX` so people can type them when the QR is damaged.
 - Footer line on each sheet: "Stick on a clean, flat surface. Cover with clear tape for extra durability."
@@ -454,82 +460,91 @@ Short, warm, plain English. Speak to one person. Reassure about privacy at the m
   color-scheme: light dark;
   --radius: 0.75rem;
 
-  --background: #F6F7F9;
-  --foreground: #1E2329;
-  --card: #FFFFFF;
-  --card-foreground: #1E2329;
-  --popover: #FFFFFF;
-  --popover-foreground: #1E2329;
-  --primary: #4B6A8A;
-  --primary-foreground: #FFFFFF;
-  --primary-hover: #3E5872;
-  --secondary: #FFFFFF;
-  --secondary-foreground: #1E2329;
-  --muted: #EEF0F3;
-  --muted-foreground: #525B66;
-  --accent: #E5ECF3;
-  --accent-foreground: #33475C;
-  --destructive: #B42318;
-  --destructive-foreground: #FFFFFF;
-  --border: #E2E6EA;
-  --input: #6B7580;
-  --ring: #4B6A8A;
+  --background: #F8F5EF;
+  --foreground: #1E2226;
+  --card: #FFFDFA;
+  --card-foreground: #1E2226;
+  --popover: #FFFDFA;
+  --popover-foreground: #1E2226;
+  --primary: #3B5F82;
+  --primary-foreground: #FFFDFA;
+  --primary-hover: #2E4D6B;
+  --secondary: #FFFDFA;
+  --secondary-foreground: #1E2226;
+  --muted: #EFECE5;
+  --muted-foreground: #595651;
+  --accent: #E6EEF5;
+  --accent-foreground: #284460;
+  --destructive: #B9281D;
+  --destructive-foreground: #FFFDFA;
+  --border: #E4DFD5;
+  --input: #757068;
+  --ring: #3B5F82;
 
-  --reward: #F3E9D8;
-  --reward-foreground: #6B4E16;
-  --lost: #F6E6DC;
-  --lost-foreground: #8A3F1E;
-  --success: #E3EFE6;
-  --success-foreground: #2F6B45;
-  --warning: #F5EBD3;
-  --warning-foreground: #7A5312;
+  --reward: #F6E9CE;
+  --reward-foreground: #6E4B11;
+  --lost: #FCE9E1;
+  --lost-foreground: #9B3B1A;
+  --success: #E2F0E6;
+  --success-foreground: #26613D;
+  --warning: #F8ECD2;
+  --warning-foreground: #7A5110;
+
+  --surface-warm: #F3EFE6;
+  --honey-accent: #D69E36;
 }
 
 @media (prefers-color-scheme: dark) {
 :root {
-  --background: #12171D;
-  --foreground: #EEF0F3;
-  --card: #1A2129;
-  --card-foreground: #EEF0F3;
-  --popover: #1A2129;
-  --popover-foreground: #EEF0F3;
-  --primary: #9DB8D3;
-  --primary-foreground: #12202E;
-  --primary-hover: #B8CCE0;
-  --secondary: #1A2129;
-  --secondary-foreground: #EEF0F3;
-  --muted: #222B35;
-  --muted-foreground: #A3ADB8;
-  --accent: #22303E;
-  --accent-foreground: #CCD9E6;
+  --background: #15171A;
+  --foreground: #F3F0EA;
+  --card: #1C1F24;
+  --card-foreground: #F3F0EA;
+  --popover: #1C1F24;
+  --popover-foreground: #F3F0EA;
+  --primary: #8FB4D9;
+  --primary-foreground: #111E2B;
+  --primary-hover: #ABC8E5;
+  --secondary: #1C1F24;
+  --secondary-foreground: #F3F0EA;
+  --muted: #25282E;
+  --muted-foreground: #A8A59E;
+  --accent: #212E3B;
+  --accent-foreground: #CFE0F0;
   --destructive: #F87171;
-  --destructive-foreground: #12171D;
-  --border: #2A3440;
-  --input: #7C8794;
-  --ring: #9DB8D3;
+  --destructive-foreground: #15171A;
+  --border: #2E3238;
+  --input: #848078;
+  --ring: #8FB4D9;
 
-  --reward: #2B2516;
-  --reward-foreground: #E9C98A;
-  --lost: #2E1E17;
-  --lost-foreground: #E8A98A;
-  --success: #16261C;
-  --success-foreground: #8CCBA0;
-  --warning: #2B2516;
-  --warning-foreground: #E3C27A;
+  --reward: #2C2415;
+  --reward-foreground: #ECC87D;
+  --lost: #301D16;
+  --lost-foreground: #F0A688;
+  --success: #16271D;
+  --success-foreground: #8AD0A2;
+  --warning: #2C2415;
+  --warning-foreground: #E5C175;
+
+  --surface-warm: #202328;
+  --honey-accent: #E0B25A;
 }
 }
 
 @theme inline {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 4px);
 
-  /* Section 4.3. Dark mode drops shadows via dark:shadow-none. */
-  --shadow-sm: 0 1px 2px rgb(30 35 41 / 0.06);
-  --shadow-md: 0 4px 12px rgb(30 35 41 / 0.08);
+  /* Section 4.3 Soft UI Evolution shadows. Dark mode drops shadows via dark:shadow-none. */
+  --shadow-sm: 0 1px 2px rgb(30 34 38 / 0.05), 0 2px 6px -1px rgb(30 34 38 / 0.04);
+  --shadow-md: 0 2px 4px rgb(30 34 38 / 0.05), 0 8px 20px -4px rgb(30 34 38 / 0.08);
+  --shadow-card-hover: 0 4px 8px rgb(30 34 38 / 0.06), 0 12px 24px -6px rgb(30 34 38 / 0.10);
+  --shadow-sticker: 0 2px 6px rgb(30 34 38 / 0.08), 0 10px 22px -6px rgb(30 34 38 / 0.14);
 
   /* Section 3.1 type scale: text-display, text-h1 … text-code */
   --text-display: 2.5rem;
@@ -600,6 +615,8 @@ Short, warm, plain English. Speak to one person. Reassure about privacy at the m
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-surface-warm: var(--surface-warm);
+  --color-honey-accent: var(--honey-accent);
 }
 
 @layer base {
@@ -625,7 +642,7 @@ Short, warm, plain English. Speak to one person. Reassure about privacy at the m
 ### 12.2 `app/layout.tsx` fonts
 
 ```tsx
-import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Fraunces, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 
 // Variable font: no weight array, one file covers 400/500/700.
 const jakarta = Plus_Jakarta_Sans({
@@ -644,9 +661,20 @@ const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
 });
 
+// Variable display serif for editorial headings and empty states;
+// not preloaded so the finder page stays on a single font download.
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["SOFT", "opsz"],
+  display: "swap",
+  preload: false,
+  variable: "--font-fraunces",
+});
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${jetbrains.variable}`}>
+    <html lang="en" className={`${jakarta.variable} ${jetbrains.variable} ${fraunces.variable}`}>
       <body>{children}</body>
     </html>
   );
