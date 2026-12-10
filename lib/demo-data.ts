@@ -101,8 +101,6 @@ export const conversations: Conversation[] = [
   },
 ];
 
-export const FREE_TAG_LIMIT = 10;
-
 export const getItem = (id: string) => items.find((i) => i.id === id);
 export const getTagByCode = (code: string) => tags.find((t) => t.code === code);
 export const getConversation = (id: string) => conversations.find((c) => c.id === id);

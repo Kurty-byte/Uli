@@ -205,7 +205,9 @@ export type Database = {
           avatar_path: string | null
           created_at: string
           display_name: string | null
+          email_alerts_enabled: boolean
           id: string
+          scan_alerts_enabled: boolean
           updated_at: string
         }
         ComputedFields: never
@@ -213,14 +215,18 @@ export type Database = {
           avatar_path?: string | null
           created_at?: string
           display_name?: string | null
+          email_alerts_enabled?: boolean
           id: string
+          scan_alerts_enabled?: boolean
           updated_at?: string
         }
         Update: {
           avatar_path?: string | null
           created_at?: string
           display_name?: string | null
+          email_alerts_enabled?: boolean
           id?: string
+          scan_alerts_enabled?: boolean
           updated_at?: string
         }
         Relationships: []
