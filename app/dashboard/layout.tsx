@@ -1,28 +1,60 @@
 import { Suspense } from "react";
-import { conversations, tags, FREE_TAG_LIMIT } from "@/lib/demo-data";
+import { conversations } from "@/lib/demo-data";
+import { MAX_ACTIVE_TAGS } from "@/lib/limits";
+import { getActiveTagCount } from "@/lib/tags/data";
 import { Logo } from "@/components/logo";
 import { BottomNav, SidebarNav } from "@/components/dashboard-nav";
-import { MobileHeaderSignOut, SignOutDialog } from "@/components/profile/sign-out-dialog";
+import {
+  MobileHeaderSignOut,
+  SignOutDialog,
+} from "@/components/profile/sign-out-dialog";
 import { UserChip } from "@/components/profile/user-chip";
 import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
+
+async function SidebarActiveTagsMeter() {
+  const { activeCount } = await getActiveTagCount();
+  return (
+    <div className="flex flex-col gap-2.5 rounded-xl border bg-surface-warm p-4">
+      <div className="flex items-center justify-between gap-2">
+        <p className="font-mono text-caption uppercase tracking-[0.06em] text-muted-foreground">
+          Active slots
+        </p>
+        <p className="font-mono text-small font-medium text-foreground tabular-nums">
+          {activeCount}/{MAX_ACTIVE_TAGS}
+        </p>
+      </div>
+      <Progress
+        value={Math.min(100, (activeCount / MAX_ACTIVE_TAGS) * 100)}
+        aria-label="Active tags used"
+      />
+    </div>
+  );
+}
+
+function ActiveTagsMeterSkeleton() {
+  return (
+    <div className="flex flex-col gap-2.5 rounded-xl border bg-surface-warm p-4">
+      <div className="flex items-center justify-between gap-2">
+        <Skeleton className="h-4 w-20" />
+        <Skeleton className="h-4 w-10" />
+      </div>
+      <Skeleton className="h-2 w-full" />
+    </div>
+  );
+}
 
 export default function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
   const unread = conversations.filter((c) => c.unread).length;
-  const active = tags.filter((t) => t.status === "active").length;
-
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[256px_1fr]">
       <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-r bg-card p-4 lg:flex">
         <Logo href="/dashboard" className="px-2" />
         <SidebarNav unread={unread} />
         <div className="mt-auto flex flex-col gap-4">
-          <div className="flex flex-col gap-2 rounded-md border bg-background p-4">
-            <p className="text-small font-medium">Free plan</p>
-            <Progress value={(active / FREE_TAG_LIMIT) * 100} aria-label="Active tags used" />
-            <p className="text-small text-muted-foreground tabular-nums">
-              {active} of {FREE_TAG_LIMIT} active tags
-            </p>
-          </div>
+          <Suspense fallback={<ActiveTagsMeterSkeleton />}>
+            <SidebarActiveTagsMeter />
+          </Suspense>
           <Suspense fallback={null}>
             <UserChip />
           </Suspense>
@@ -34,7 +66,7 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b bg-card px-4 sm:px-6 lg:hidden">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b bg-card/95 px-4 backdrop-blur-[2px] sm:px-6 lg:hidden">
           <Logo href="/dashboard" />
           <MobileHeaderSignOut />
         </header>

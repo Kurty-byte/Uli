@@ -1,109 +1,68 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ScanLine } from "lucide-react";
-import { formatWhen, getItem, tags, type Tag } from "@/lib/demo-data";
-import { StatusBadge, type Status } from "@/components/status-badge";
-import { DownloadTagsButton, LostModeSwitch, TagMenu } from "@/components/dashboard-actions";
-import { AddItemDialog } from "@/components/item-form-dialog";
+import { Suspense } from "react";
+import { requireUser } from "@/lib/profile/data";
+import { getDashboardTags, getOwnerItems } from "@/lib/tags/data";
+import { TagsWorkspace } from "@/components/tags/tags-workspace";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "Your tags" };
 
-function statusOf(tag: Tag): Status {
-  if (tag.status !== "active") return tag.status;
-  return getItem(tag.itemId!)?.lostAt ? "lost" : "active";
-}
-
-export default function DashboardPage() {
-  const rows = tags.map((tag) => ({ tag, item: tag.itemId ? getItem(tag.itemId) : undefined, status: statusOf(tag) }));
+async function TagsContent() {
+  const [user, { rows, counts }, ownerItems] = await Promise.all([
+    requireUser(),
+    getDashboardTags(),
+    getOwnerItems(),
+  ]);
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-h1">Your tags</h1>
-          <p className="text-muted-foreground">Turn on lost mode if you lose something. Finders will see it.</p>
+    <TagsWorkspace
+      userId={user.id}
+      tags={rows}
+      counts={counts}
+      ownerItems={ownerItems}
+    />
+  );
+}
+
+function TagsSkeleton() {
+  return (
+    <div className="flex flex-col gap-6" aria-hidden="true">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-9 w-40" />
+          <Skeleton className="h-5 w-72" />
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <DownloadTagsButton />
-          <AddItemDialog />
+        <div className="hidden gap-2 lg:flex">
+          <Skeleton className="h-11 w-28" />
+          <Skeleton className="h-11 w-40" />
+          <Skeleton className="h-11 w-44" />
         </div>
       </div>
-
-      {/* Mobile: cards */}
-      <ul className="flex flex-col gap-3 md:hidden">
-        {rows.map(({ tag, item, status }) => (
-          <li key={tag.id} className="flex flex-col gap-3 rounded-md border bg-card p-5 shadow-sm dark:shadow-none">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex min-w-0 flex-col gap-2">
-                <ItemName tag={tag} name={item?.name} />
-                <StatusBadge status={status} />
-              </div>
-              {item && <TagMenu item={item} />}
-            </div>
-            <dl className="grid grid-cols-2 gap-2 text-small">
-              <div>
-                <dt className="text-muted-foreground">Tag code</dt>
-                <dd className="font-mono">{tag.code}</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Last scan</dt>
-                <dd>{formatWhen(tag.lastScanAt)}</dd>
-              </div>
-            </dl>
-            {item && tag.status === "active" && <LostModeSwitch itemName={item.name} defaultOn={!!item.lostAt} />}
-          </li>
-        ))}
-      </ul>
-
-      {/* Desktop: table */}
-      <div className="hidden overflow-hidden rounded-md border bg-card shadow-sm md:block dark:shadow-none">
-        <table className="w-full text-left">
-          <thead className="border-b bg-muted/50 text-small text-muted-foreground">
-            <tr>
-              <th scope="col" className="px-6 py-3 font-medium">Item</th>
-              <th scope="col" className="px-6 py-3 font-medium">Status</th>
-              <th scope="col" className="px-6 py-3 font-medium">Tag code</th>
-              <th scope="col" className="px-6 py-3 font-medium">Last scan</th>
-              <th scope="col" className="px-6 py-3 font-medium">Lost mode</th>
-              <th scope="col" className="px-6 py-3"><span className="sr-only">Actions</span></th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {rows.map(({ tag, item, status }) => (
-              <tr key={tag.id}>
-                <td className="px-6 py-3"><ItemName tag={tag} name={item?.name} /></td>
-                <td className="px-6 py-3"><StatusBadge status={status} /></td>
-                <td className="px-6 py-3 font-mono text-small">{tag.code}</td>
-                <td className="px-6 py-3 text-small whitespace-nowrap">{formatWhen(tag.lastScanAt)}</td>
-                <td className="px-6 py-3">
-                  {item && tag.status === "active" ? (
-                    <LostModeSwitch itemName={item.name} defaultOn={!!item.lostAt} />
-                  ) : (
-                    <span className="text-small text-muted-foreground">—</span>
-                  )}
-                </td>
-                <td className="px-6 py-3 text-right">{item && <TagMenu item={item} />}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <Skeleton className="col-span-2 h-24 rounded-xl lg:col-span-1" />
+        <Skeleton className="h-24 rounded-xl" />
+        <Skeleton className="h-24 rounded-xl" />
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex gap-2">
+          <Skeleton className="h-11 w-20 rounded-full" />
+          <Skeleton className="h-11 w-24 rounded-full" />
+        </div>
+        <Skeleton className="hidden h-11 w-40 rounded-lg md:block" />
+      </div>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <Skeleton className="h-52 rounded-xl" />
+        <Skeleton className="h-52 rounded-xl" />
+        <Skeleton className="hidden h-52 rounded-xl xl:block" />
       </div>
     </div>
   );
 }
 
-function ItemName({ tag, name }: { tag: Tag; name?: string }) {
-  if (!tag.itemId || !name) {
-    return (
-      <Link href={`/claim/${tag.code}`} className="inline-flex min-h-11 items-center gap-2 text-h4 text-primary hover:underline">
-        <ScanLine aria-hidden="true" strokeWidth={1.75} className="size-5" />
-        Claim this tag
-      </Link>
-    );
-  }
+export default function DashboardPage() {
   return (
-    <Link href={`/dashboard/items/${tag.itemId}`} className="inline-flex min-h-11 items-center text-h4 hover:text-primary hover:underline">
-      {name}
-    </Link>
+    <Suspense fallback={<TagsSkeleton />}>
+      <TagsContent />
+    </Suspense>
   );
 }

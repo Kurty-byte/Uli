@@ -32,7 +32,19 @@ const FINDERS = finder(0, 0) + finder(N - 7, 0) + finder(0, N - 7);
  * in both themes, because that is what the real sticker looks like.
  * `mark` shows the QR alone, for small spots where the code text would not fit.
  */
-export function TagSticker({ code, variant = "full", className }: { code: string; variant?: "full" | "mark"; className?: string }) {
+export function TagSticker({
+  code,
+  variant = "full",
+  siteUrl,
+  interactive = false,
+  className,
+}: {
+  code: string;
+  variant?: "full" | "mark";
+  siteUrl?: string;
+  interactive?: boolean;
+  className?: string;
+}) {
   const qr = (
     <svg viewBox={`-1 -1 ${N + 2} ${N + 2}`} className="block w-full" aria-hidden="true" shapeRendering="crispEdges">
       <path d={FINDERS} fillRule="evenodd" fill="currentColor" />
@@ -44,11 +56,29 @@ export function TagSticker({ code, variant = "full", className }: { code: string
     return <span className={cn("block shrink-0 rounded-sm bg-white p-1 text-black ring-1 ring-border", className)}>{qr}</span>;
   }
 
+  const displayUrl = (
+    siteUrl ??
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    "https://uli.vercel.app"
+  )
+    .trim()
+    .replace(/\/+$/, "");
+
   return (
-    <div className={cn("flex flex-col items-center gap-2 rounded-md bg-white p-[8%] text-black shadow-md", className)}>
+    <div
+      className={cn(
+        "flex flex-col items-center gap-2 rounded-md bg-white p-3 text-black shadow-[var(--shadow-sticker)] ring-1 ring-black/8",
+        interactive &&
+          "transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:rotate-0",
+        className,
+      )}
+    >
+      <p className="w-full truncate text-center text-[11px] leading-tight font-medium text-neutral-700">
+        {displayUrl}
+      </p>
       {qr}
       <p className="font-mono text-code">{code}</p>
-      <p className="text-caption">Scan to return · uli</p>
+      <p className="whitespace-nowrap text-caption">Scan to return · uli</p>
     </div>
   );
 }
