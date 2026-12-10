@@ -2,8 +2,9 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Download } from "lucide-react";
 import { getProfile } from "@/lib/profile/data";
-import { tags, FREE_TAG_LIMIT } from "@/lib/demo-data";
-import { SettingSwitch, ToastButton } from "@/components/dashboard-actions";
+import { MAX_ACTIVE_TAGS } from "@/lib/limits";
+import { getActiveTagCount } from "@/lib/tags/data";
+import { SettingSwitch } from "@/components/dashboard-actions";
 import { DeleteAccountDialog } from "@/components/profile/delete-account-dialog";
 import { ProfileCard } from "@/components/profile/profile-card";
 import { SignOutDialog } from "@/components/profile/sign-out-dialog";
@@ -17,6 +18,50 @@ export const metadata: Metadata = { title: "Settings" };
 async function ProfileSection() {
   const profile = await getProfile();
   return <ProfileCard profile={profile} />;
+}
+
+async function TagUsageSection() {
+  const { activeCount } = await getActiveTagCount();
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Tag usage</CardTitle>
+        <CardDescription>
+          You can have up to {MAX_ACTIVE_TAGS} active tags at a time. Disable unused tags to free up a slot.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-2">
+        <div className="flex justify-between text-small">
+          <span className="font-medium">Active tags</span>
+          <span className="text-muted-foreground tabular-nums">
+            {activeCount} of {MAX_ACTIVE_TAGS} active tags
+          </span>
+        </div>
+        <Progress
+          value={Math.min(100, (activeCount / MAX_ACTIVE_TAGS) * 100)}
+          aria-label="Active tags used"
+        />
+      </CardContent>
+    </Card>
+  );
+}
+
+function TagUsageSkeleton() {
+  return (
+    <Card>
+      <CardHeader>
+        <Skeleton className="h-6 w-24" />
+        <Skeleton className="h-4 w-64" />
+      </CardHeader>
+      <CardContent className="flex flex-col gap-2">
+        <div className="flex justify-between">
+          <Skeleton className="h-4 w-20" />
+          <Skeleton className="h-4 w-28" />
+        </div>
+        <Skeleton className="h-2 w-full" />
+      </CardContent>
+    </Card>
+  );
 }
 
 function ProfileCardSkeleton() {
@@ -61,11 +106,12 @@ function ProfileCardSkeleton() {
 }
 
 export default function SettingsPage() {
-  const active = tags.filter((t) => t.status === "active").length;
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-h1">Settings</h1>
+        <h1 className="font-display text-h1 font-semibold tracking-tight">
+          Settings
+        </h1>
         <p className="text-body text-muted-foreground">
           Manage your profile, alerts, and privacy.
         </p>
@@ -91,24 +137,9 @@ export default function SettingsPage() {
         </div>
 
         <div className="flex flex-col gap-6 lg:col-span-5">
-          <Card>
-            <CardHeader>
-              <CardTitle>Plan</CardTitle>
-              <CardDescription>Getting your things back is always free.</CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-              <div className="flex flex-col gap-2">
-                <div className="flex justify-between text-small">
-                  <span className="font-medium">Free</span>
-                  <span className="text-muted-foreground tabular-nums">{active} of {FREE_TAG_LIMIT} active tags</span>
-                </div>
-                <Progress value={(active / FREE_TAG_LIMIT) * 100} aria-label="Active tags used" />
-              </div>
-              <ToastButton variant="secondary" className="w-fit" message="Uli Plus is coming soon.">
-                See Uli Plus
-              </ToastButton>
-            </CardContent>
-          </Card>
+          <Suspense fallback={<TagUsageSkeleton />}>
+            <TagUsageSection />
+          </Suspense>
 
           <Card>
             <CardHeader>
