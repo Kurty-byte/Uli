@@ -10,3 +10,32 @@ export function getSiteUrl(): string {
   }
   return siteUrl;
 }
+
+/**
+ * Resolve the public origin for a server request, respecting reverse-proxy /
+ * tunnel `x-forwarded-host` and `x-forwarded-proto` headers when valid.
+ */
+export function getRequestOrigin(request: {
+  url: string;
+  headers: Pick<Headers, "get">;
+}): string {
+  const rawHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const rawProto = request.headers
+    .get("x-forwarded-proto")
+    ?.split(",")[0]
+    ?.trim()
+    .toLowerCase();
+
+  if (rawHost) {
+    const proto = rawProto === "http" || rawProto === "https" ? rawProto : "https";
+    const candidate = `${proto}://${rawHost}`;
+    if (URL.canParse(candidate)) {
+      const parsed = new URL(candidate);
+      if (parsed.host === rawHost.toLowerCase()) {
+        return parsed.origin;
+      }
+    }
+  }
+
+  return new URL(request.url).origin;
+}

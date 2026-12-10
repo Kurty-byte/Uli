@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { getRequestOrigin } from "@/lib/site-url";
 import { updateSession } from "@/lib/supabase/proxy";
 
 function redirectWithCookies(url: URL, source: NextResponse): NextResponse {
@@ -25,11 +26,14 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/claim/");
 
   if (isAuthPage && userId && !request.nextUrl.searchParams.has("error")) {
-    return redirectWithCookies(new URL("/dashboard", request.url), response);
+    return redirectWithCookies(
+      new URL("/dashboard", getRequestOrigin(request)),
+      response,
+    );
   }
 
   if (isProtected && !userId) {
-    const url = new URL("/sign-in", request.url);
+    const url = new URL("/sign-in", getRequestOrigin(request));
     url.searchParams.set("next", pathname + search);
     return redirectWithCookies(url, response);
   }
