@@ -1,3 +1,11 @@
+## Always Grill Me Before Decisions
+
+Before making any **major or moderate decision** (such as architecture, data modeling, API or UI design, library choices, scope/behavior changes, or non-trivial refactors), ALWAYS stop and grill the user first (using the `grilling` skill when available) to resolve ambiguities, trade-offs, and assumptions before proceeding.
+
+- Never silently assume defaults or choose an approach on moderate-to-major decisions without explicit user alignment.
+- Ask targeted, probing questions (with recommended options and trade-offs) until shared understanding is reached, then implement.
+- Only skip asking for trivial, unambiguous, or strictly mechanical changes.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
