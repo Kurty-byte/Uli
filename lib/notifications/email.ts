@@ -9,7 +9,7 @@ function getResendConfig(): { apiKey: string; from: string } | null {
     process.env.RESEND_KEY?.trim() || process.env.RESEND_API_KEY?.trim();
   if (!apiKey) return null;
   const from =
-    process.env.RESEND_FROM_EMAIL?.trim() || "Uli <onboarding@resend.dev>";
+    process.env.RESEND_FROM_EMAIL?.trim() || "Uli <notify@velascokvm.me>";
   return { apiKey, from };
 }
 
