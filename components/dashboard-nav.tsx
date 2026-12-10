@@ -45,10 +45,10 @@ export const SidebarNav = withPathname(function SidebarLinks({ unread, isActive 
           href={href}
           aria-current={isActive(href) ? "page" : undefined}
           className={cn(
-            "flex min-h-11 items-center gap-3 rounded-md px-3 text-label transition-colors duration-150",
+            "relative flex min-h-11 items-center gap-3 rounded-md px-3 text-label transition-colors duration-150",
             isActive(href)
-              ? "bg-accent text-accent-foreground"
-              : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              ? "bg-accent font-semibold text-accent-foreground before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-r-full before:bg-primary"
+              : "text-muted-foreground hover:bg-surface-warm hover:text-foreground"
           )}
         >
           <Icon aria-hidden="true" strokeWidth={1.75} className="size-5" />
@@ -66,7 +66,7 @@ export const BottomNav = withPathname(function BottomLinks({ unread, isActive })
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-[2px] lg:hidden"
     >
       <div className="relative mx-auto max-w-md">
         {activeIndex >= 0 && (

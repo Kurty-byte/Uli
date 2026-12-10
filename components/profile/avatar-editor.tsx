@@ -28,7 +28,7 @@ type AvatarEditorProps = {
 };
 
 /**
- * Horizontal profile header with an 80px avatar and pencil trigger.
+ * Horizontal profile header with a 112px avatar and pencil trigger.
  * Picking or removing a photo only stages the change; the profile form's Save uploads it.
  */
 export function AvatarEditor({
@@ -80,7 +80,7 @@ export function AvatarEditor({
   }
 
   const badgeClassName =
-    "absolute -right-1 -bottom-1 flex size-9 items-center justify-center rounded-full border-2 border-card bg-primary text-primary-foreground after:absolute after:-inset-1 hover:bg-primary-hover disabled:opacity-50";
+    "absolute right-0 bottom-0 flex size-9 items-center justify-center rounded-full border-2 border-card bg-primary text-primary-foreground after:absolute after:-inset-1 hover:bg-primary-hover disabled:opacity-50";
   const badgeIcon = preparing ? (
     <Loader2 aria-hidden="true" className="size-4 animate-spin" />
   ) : (
@@ -90,7 +90,7 @@ export function AvatarEditor({
   return (
     <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:gap-5 sm:text-left">
       <div className="relative shrink-0">
-        <ProfileAvatar avatarUrl={shownUrl} sizeClass="size-20" iconClass="size-7" />
+        <ProfileAvatar avatarUrl={shownUrl} sizeClass="size-28" iconClass="size-10" />
         <input
           ref={inputRef}
           type="file"
