@@ -4,11 +4,16 @@ Before making any **major or moderate decision** (such as architecture, data mod
 
 - Never silently assume defaults or choose an approach on moderate-to-major decisions without explicit user alignment.
 - Ask targeted, probing questions (with recommended options and trade-offs) until shared understanding is reached, then implement.
+- Always present grilling questions using the interactive `ask_question` tool so the user can choose from options, rather than posting plain-text questions in the response.
 - Only skip asking for trivial, unambiguous, or strictly mechanical changes.
 
 ## Triggered Forms Use Drawer / Dialog
 
 Any triggered secondary form (such as change email, delete account, sign out confirmation, or quick-edit forms opened from a button) must open in a bottom `Drawer` on mobile (`< 768px`) and a centered `Dialog` on desktop (`>= 768px`) per `docs/DESIGN.md` §6.7 — never expanded inline inside a card. When the form has unsaved input, accidental dismissal (tapping outside, swiping down, pressing Escape) must not close it silently; show `DiscardConfirmDialog` (`"Discard changes?"`).
+
+## Keep Skeleton Loading in Sync with UI Changes
+
+Whenever modifying a UI component, section, or page, check if it has an existing skeleton loading state (e.g., `loading.tsx`, a skeleton component, or inline skeleton placeholders) and update that skeleton to match the revised layout, structure, and spacing.
 
 ## Handoffs Go in `docs/handoff`
 
