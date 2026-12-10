@@ -176,30 +176,86 @@ export async function deleteAccount(
   }
 
   const admin = createAdminClient();
-  const { data: files, error: listError } = await admin.storage
-    .from("avatars")
-    .list(auth.userId);
+  const { data: userTags } = await admin
+    .from("tags")
+    .select("id")
+    .eq("owner_id", auth.userId);
+  const tagIds = (userTags ?? []).map((t) => t.id);
 
-  if (listError) {
-    console.error("deleteAccount storage.list failed:", listError);
-    return {
-      ok: false,
-      message: "We couldn't delete your files. Nothing was removed. Try again.",
-    };
+  if (tagIds.length > 0) {
+    const { data: convs } = await admin
+      .from("conversations")
+      .select("id")
+      .in("tag_id", tagIds);
+
+    for (const conv of convs ?? []) {
+      const { data: msgFiles, error: msgListErr } = await admin.storage
+        .from("message-photos")
+        .list(conv.id);
+
+      if (msgListErr) {
+        console.error(
+          "deleteAccount storage.list (message-photos) failed:",
+          msgListErr,
+        );
+        return {
+          ok: false,
+          message:
+            "We couldn't delete your files. Nothing was removed. Try again.",
+        };
+      }
+
+      if (msgFiles && msgFiles.length > 0) {
+        const msgPaths = msgFiles.map((f) => `${conv.id}/${f.name}`);
+        const { error: msgRemoveErr } = await admin.storage
+          .from("message-photos")
+          .remove(msgPaths);
+
+        if (msgRemoveErr) {
+          console.error(
+            "deleteAccount storage.remove (message-photos) failed:",
+            msgRemoveErr,
+          );
+          return {
+            ok: false,
+            message:
+              "We couldn't delete your files. Nothing was removed. Try again.",
+          };
+        }
+      }
+    }
   }
 
-  if (files && files.length > 0) {
-    const paths = files.map((file) => `${auth.userId}/${file.name}`);
-    const { error: removeError } = await admin.storage
-      .from("avatars")
-      .remove(paths);
+  for (const bucket of ["avatars", "item-photos"] as const) {
+    const { data: files, error: listError } = await admin.storage
+      .from(bucket)
+      .list(auth.userId);
 
-    if (removeError) {
-      console.error("deleteAccount storage.remove failed:", removeError);
+    if (listError) {
+      console.error(`deleteAccount storage.list (${bucket}) failed:`, listError);
       return {
         ok: false,
         message: "We couldn't delete your files. Nothing was removed. Try again.",
       };
+    }
+
+    if (files && files.length > 0) {
+      const paths = files.map((file) => `${auth.userId}/${file.name}`);
+      const { error: removeError } = await admin.storage
+        .from(bucket)
+        .remove(paths);
+
+      if (removeError) {
+        console.error(
+          `deleteAccount storage.remove (${bucket}) failed:`,
+          removeError,
+        );
+        return {
+          ok: false,
+          message:
+            "We couldn't delete your files. Nothing was removed. Try again.",
+        };
+      }
     }
   }
 
