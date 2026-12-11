@@ -469,6 +469,12 @@ export default function Home() {
               How it works
             </Link>
             <Link
+              href="/guide"
+              className="inline-flex min-h-11 items-center hover:text-foreground"
+            >
+              Guide
+            </Link>
+            <Link
               href="/privacy"
               className="inline-flex min-h-11 items-center hover:text-foreground"
             >
