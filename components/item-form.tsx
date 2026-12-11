@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Camera, Expand, Gift, Pencil, Trash2 } from "lucide-react";
+import { Camera, Expand, Gift, ImageUp, Trash2 } from "lucide-react";
 import { checkItemPhotoFile } from "@/lib/items/photo";
 import { cn } from "@/lib/utils";
 import { ItemPhotoPreviewDialog } from "@/components/item-photo-preview";
@@ -189,8 +189,8 @@ export function ItemFields({
                 className="min-h-11 w-full"
                 onClick={() => fileInputRef.current?.click()}
               >
-                <Pencil aria-hidden="true" strokeWidth={1.75} className="size-4" />
-                Edit
+                <ImageUp aria-hidden="true" strokeWidth={1.75} className="size-4" />
+                Replace
               </Button>
               <Button
                 type="button"
