@@ -280,6 +280,29 @@
   }
 }
 
+/* Short wiggle at the end of each 5s cycle: first nudge ~4.3s after load. */
+@keyframes sticker-wiggle {
+  0%, 86%, 100% {
+    transform: rotate(0deg);
+  }
+  89% {
+    transform: rotate(-4deg);
+  }
+  92% {
+    transform: rotate(3deg);
+  }
+  95% {
+    transform: rotate(-2deg);
+  }
+  98% {
+    transform: rotate(1deg);
+  }
+}
+
+.animate-sticker-wiggle {
+  animation: sticker-wiggle 5s ease-in-out infinite;
+}
+
 .animate-lost-pulse {
   animation: lost-pulse 2.4s ease-in-out infinite;
 }

@@ -17,7 +17,6 @@ import { TagSticker } from "@/components/tag-sticker";
 type HeroPreviewProps = {
   videoSrc?: string;
   posterSrc?: string;
-  qrDurationMs?: number;
   videoDurationMs?: number;
 };
 
@@ -25,26 +24,21 @@ type PreviewMode = "qr" | "video";
 
 /**
  * Tactile Hero stage:
- * - Cycles gently between the QR sticker + finder preview and the framed portrait
- *   demo video while visible in viewport (pausing on hover, reduced-motion, or
- *   manual close).
- * - Desktop: hovering the QR sticker tilts it; clicking opens the demo video.
- * - Mobile/touch: 1st tap tilts the QR sticker; 2nd tap opens the demo video.
+ * - Shows the QR sticker + finder preview; the demo video plays only when the
+ *   visitor asks for it (one click or tap on the sticker or its hint).
+ * - The sticker wiggles every 5s as a nudge until the video is opened once;
+ *   it rests while hovered, offscreen, in a hidden tab, or with reduced motion.
  * - Video pauses automatically when offscreen or when the tab is hidden.
  */
 export function HeroPreview({
   videoSrc,
   posterSrc,
-  qrDurationMs = 6000,
   videoDurationMs = 10000,
 }: HeroPreviewProps) {
   const stageRef = useRef<HTMLDivElement>(null);
-  const stickerBtnRef = useRef<HTMLButtonElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const lastPointerTypeRef = useRef<string>("");
 
   const [mode, setMode] = useState<PreviewMode>("qr");
-  const [mobileArmed, setMobileArmed] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
   const [progress, setProgress] = useState(0);
@@ -53,7 +47,7 @@ export function HeroPreview({
   const [isTabVisible, setIsTabVisible] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [hoveringSticker, setHoveringSticker] = useState(false);
-  const [cycleDismissed, setCycleDismissed] = useState(false);
+  const [videoOpened, setVideoOpened] = useState(false);
 
   // Sync prefers-reduced-motion safely after mount
   useEffect(() => {
@@ -69,21 +63,6 @@ export function HeroPreview({
       mq.removeEventListener("change", sync);
     };
   }, []);
-
-  // Reset mobile 1st-tap tilt if the user taps anywhere outside the sticker
-  useEffect(() => {
-    if (!mobileArmed) return;
-    const onPointerDown = (e: PointerEvent) => {
-      if (
-        stickerBtnRef.current &&
-        !stickerBtnRef.current.contains(e.target as Node)
-      ) {
-        setMobileArmed(false);
-      }
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [mobileArmed]);
 
   // Track viewport visibility and pause video when offscreen
   useEffect(() => {
@@ -116,36 +95,6 @@ export function HeroPreview({
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
-
-  // Cycle 1: QR -> Video after qrDurationMs when idle & visible
-  useEffect(() => {
-    if (
-      mode !== "qr" ||
-      !isInView ||
-      !isTabVisible ||
-      reducedMotion ||
-      hoveringSticker ||
-      mobileArmed ||
-      cycleDismissed
-    ) {
-      return;
-    }
-    const id = window.setTimeout(() => {
-      resetVideoToStart();
-      setMode("video");
-      setPlaying(true);
-    }, qrDurationMs);
-    return () => window.clearTimeout(id);
-  }, [
-    mode,
-    isInView,
-    isTabVisible,
-    reducedMotion,
-    hoveringSticker,
-    mobileArmed,
-    cycleDismissed,
-    qrDurationMs,
-  ]);
 
   // Cycle 2: Placeholder Video -> QR after videoDurationMs while playing
   // (Real <video> cycles back via onEnded)
@@ -197,14 +146,12 @@ export function HeroPreview({
 
   function openVideo() {
     resetVideoToStart();
-    setCycleDismissed(false);
-    setMobileArmed(false);
+    setVideoOpened(true);
     setMode("video");
     setPlaying(!reducedMotion);
   }
 
   function closeVideo() {
-    setCycleDismissed(true);
     setPlaying(false);
     setMode("qr");
   }
@@ -223,21 +170,13 @@ export function HeroPreview({
     });
   }
 
-  function handleStickerPointerDown(e: React.PointerEvent<HTMLButtonElement>) {
-    lastPointerTypeRef.current = e.pointerType;
-  }
-
-  function handleStickerClick() {
-    const isTapMode =
-      lastPointerTypeRef.current === "touch" || window.innerWidth < 768;
-
-    if (isTapMode && !mobileArmed) {
-      setMobileArmed(true);
-      return;
-    }
-
-    openVideo();
-  }
+  const wiggle =
+    mode === "qr" &&
+    !videoOpened &&
+    !hoveringSticker &&
+    isInView &&
+    isTabVisible &&
+    !reducedMotion;
 
   return (
     <div
@@ -259,32 +198,22 @@ export function HeroPreview({
         >
           {/* Interactive QR sticker */}
           <button
-            ref={stickerBtnRef}
             type="button"
-            onPointerDown={handleStickerPointerDown}
-            onClick={handleStickerClick}
+            onClick={openVideo}
+            aria-label="Watch the 1-min demo video"
             onMouseEnter={() => setHoveringSticker(true)}
             onMouseLeave={() => setHoveringSticker(false)}
-            aria-label={
-              mobileArmed
-                ? "Tap again to watch app demo video"
-                : "Watch app demo video"
-            }
             className="group flex cursor-pointer flex-col items-center gap-2 rounded-lg p-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:shrink-0"
           >
-            <span
-              className={cn(
-                "-rotate-2 rounded-lg border-2 border-dashed border-input bg-card/80 p-2.5 transition-transform duration-200 ease-out md:group-hover:-translate-y-0.5 md:group-hover:scale-[1.02] md:group-hover:rotate-1",
-                mobileArmed && "-translate-y-0.5 scale-[1.02] rotate-1",
-              )}
-            >
-              <TagSticker code="k7QmX2pAz9" className="w-40 sm:w-44" />
-            </span>
-            {mobileArmed && (
-              <span className="font-mono text-[11px] font-medium text-foreground">
-                Tap again to play demo
+            <span className={cn("block", wiggle && "animate-sticker-wiggle")}>
+              <span className="block -rotate-2 rounded-lg border-2 border-dashed border-input bg-card/80 p-2.5 transition-transform duration-200 ease-out md:group-hover:-translate-y-0.5 md:group-hover:scale-[1.02] md:group-hover:rotate-1">
+                <TagSticker code="k7QmX2pAz9" className="w-40 sm:w-44" />
               </span>
-            )}
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-caption text-muted-foreground transition-colors group-hover:text-foreground">
+              <Play aria-hidden="true" className="size-3 fill-current" />
+              Watch the 1-min demo
+            </span>
           </button>
 
           {/* Non-interactive finder screen preview */}
