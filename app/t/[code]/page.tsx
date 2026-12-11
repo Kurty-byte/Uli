@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { cookies, headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import {
   AlertCircle,
   CircleSlash,
@@ -98,16 +99,21 @@ async function TagScreen({ params }: { params: Promise<{ code: string }> }) {
   }
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const isOwner = Boolean(user && tag.owner_id === user.id);
+  const photoPath = tag.items.photo_path;
+  const [{ data: claimsData }, signedPhoto] = await Promise.all([
+    supabase.auth.getClaims(),
+    photoPath
+      ? admin.storage.from("item-photos").createSignedUrl(photoPath, 3600)
+      : null,
+  ]);
+  const userId = claimsData?.claims?.sub;
+  const isOwner = Boolean(userId && tag.owner_id === userId);
 
   let existingChatHref: string | null = null;
 
   if (!isOwner) {
     const hdrs = await headers();
-    await recordTagScanAndNotify({
+    const scan = {
       tagId: tag.id,
       ownerId: tag.owner_id,
       itemId: tag.items.id,
@@ -116,7 +122,9 @@ async function TagScreen({ params }: { params: Promise<{ code: string }> }) {
       countryRaw:
         hdrs.get("x-vercel-ip-country") ?? hdrs.get("cf-ipcountry") ?? null,
       userAgent: hdrs.get("user-agent"),
-    });
+    };
+    // Log the scan and email the owner after the response, so the finder isn't kept waiting.
+    after(() => recordTagScanAndNotify(scan));
 
     const cookieStore = await cookies();
     const convId = cookieStore.get(finderTagCookieName(tag.code))?.value;
@@ -159,13 +167,7 @@ async function TagScreen({ params }: { params: Promise<{ code: string }> }) {
     }
   }
 
-  let photoUrl: string | null = null;
-  if (tag.items.photo_path) {
-    const { data: signed } = await admin.storage
-      .from("item-photos")
-      .createSignedUrl(tag.items.photo_path, 3600);
-    photoUrl = signed?.signedUrl ?? null;
-  }
+  const photoUrl = signedPhoto?.data?.signedUrl ?? null;
 
   const item: FinderItem = {
     id: tag.items.id,

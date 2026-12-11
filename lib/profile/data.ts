@@ -16,18 +16,18 @@ export type Profile = {
  */
 export const requireUser = cache(async (): Promise<{ id: string; email: string }> => {
   const supabase = await createClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
+  // getClaims verifies the JWT locally (asymmetric keys), saving an Auth round trip per render.
+  // Read paths only: mutations keep getUser() so revoked sessions are caught immediately.
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
 
-  if (error || !user) {
+  if (error || !claims?.sub) {
     redirect("/sign-in?next=/dashboard");
   }
 
   return {
-    id: user.id,
-    email: user.email ?? "",
+    id: claims.sub,
+    email: claims.email ?? "",
   };
 });
 
