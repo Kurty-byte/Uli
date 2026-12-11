@@ -42,7 +42,7 @@ export default function TagPage({ params }: PageProps<"/t/[code]">) {
       <header className="flex items-center justify-between py-2">
         <Logo />
         <Link
-          href="/#for-finders"
+          href="/#how-it-works"
           className="inline-flex min-h-11 items-center text-small text-primary underline-offset-4 hover:underline"
         >
           What is this?

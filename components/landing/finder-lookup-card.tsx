@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
+  Camera,
   CircleCheck,
   ImageUp,
   Loader2,
@@ -15,6 +16,7 @@ import { extractUliTagCode } from "@/lib/qr-scan";
 import { normalizeTagCode } from "@/lib/tag-code";
 import { useTopLoading } from "@/lib/top-loader";
 import { cn } from "@/lib/utils";
+import { FinderCameraScanner } from "@/components/finder-camera-scanner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,6 +34,7 @@ export function FinderLookupCard() {
   const [foundCode, setFoundCode] = useState<string | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
 
   const [codeValue, setCodeValue] = useState("");
   const [codeError, setCodeError] = useState<string | null>(null);
@@ -104,6 +107,12 @@ export function FinderLookupCard() {
       return;
     }
 
+    openFoundCode(code);
+  }
+
+  function openFoundCode(code: string) {
+    setCameraOpen(false);
+    setScanError(null);
     setFoundCode(code);
     setStatus("found");
     startTransition(() => {
@@ -148,14 +157,33 @@ export function FinderLookupCard() {
 
   return (
     <div className="flex flex-col gap-5 rounded-lg border bg-surface-warm p-5 shadow-sm sm:p-6 dark:shadow-none">
+      {/* Live camera scan (main option) */}
+      <Button
+        type="button"
+        size="lg"
+        disabled={isBusy}
+        onClick={() => setCameraOpen(true)}
+        className="w-full"
+      >
+        <Camera aria-hidden="true" strokeWidth={1.75} className="size-5" />
+        Scan with camera
+      </Button>
+      <FinderCameraScanner
+        open={cameraOpen}
+        onOpenChange={setCameraOpen}
+        onFound={openFoundCode}
+      />
+
+      <div className="relative flex items-center py-1" aria-hidden="true">
+        <div className="w-full border-t border-border" />
+        <span className="shrink-0 bg-surface-warm px-3 text-caption text-muted-foreground">
+          or use a photo
+        </span>
+        <div className="w-full border-t border-border" />
+      </div>
+
       {/* QR Photo Upload (QR scanning only) */}
       <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-label font-medium">Scan QR from a photo</span>
-          <span className="text-caption text-muted-foreground">
-            QR scanning only
-          </span>
-        </div>
 
         <input
           ref={fileInputRef}
@@ -231,7 +259,7 @@ export function FinderLookupCard() {
                 id={uploadHintId}
                 className="text-small text-muted-foreground"
               >
-                PNG, JPG, or WebP · Stays on your device, never uploaded
+                Your photo stays on your phone. It&apos;s never uploaded.
               </span>
             </>
           )}
