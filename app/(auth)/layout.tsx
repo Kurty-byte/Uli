@@ -11,7 +11,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <footer className="mx-auto w-full max-w-[480px] px-4 pb-6 text-small text-muted-foreground sm:px-6">
-        <Link href="/#privacy" className="underline underline-offset-4 hover:text-foreground">
+        <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
           Privacy notice
         </Link>
       </footer>

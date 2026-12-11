@@ -69,7 +69,7 @@ export function AuthForm({ mode, searchParams }: { mode: keyof typeof COPY; sear
           <label className="flex min-h-11 items-start gap-3 text-small text-muted-foreground">
             <input type="checkbox" name="consent" required className="mt-0.5 size-5 accent-primary" />
             <span>
-              I agree to the <Link href="/#privacy" className="text-primary underline underline-offset-4">privacy notice</Link>.
+              I agree to the <Link href="/privacy" className="text-primary underline underline-offset-4">privacy notice</Link>.
               Uli stores my email to send me finder alerts, following the Data Privacy Act (RA 10173).
             </span>
           </label>
