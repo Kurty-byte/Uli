@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: true,
+    // Reuse visited dynamic pages for 30s on client navigation (#8); mutations still bust it via revalidatePath.
+    staleTimes: {
+      dynamic: 30,
+    },
   },
   cacheComponents: true,
   partialPrefetching: true,
