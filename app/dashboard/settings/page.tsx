@@ -36,7 +36,6 @@ function AlertsSkeleton() {
     <div className="flex flex-col gap-4 py-2" aria-hidden="true">
       <Skeleton className="h-12 w-full" />
       <Skeleton className="h-12 w-full" />
-      <Skeleton className="h-12 w-full" />
     </div>
   );
 }

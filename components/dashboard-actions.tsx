@@ -88,7 +88,6 @@ export function AlertPreferencesSwitches({
   const [isPending, startTransition] = useTransition();
   const emailId = useId();
   const scanId = useId();
-  const pushId = useId();
 
   function handleToggle(kind: "email" | "scan", next: boolean) {
     startTransition(async () => {
@@ -145,17 +144,6 @@ export function AlertPreferencesSwitches({
           disabled={isPending}
           onCheckedChange={(v) => handleToggle("scan", v)}
         />
-      </div>
-      <div className="flex items-center justify-between gap-4 py-3 opacity-60">
-        <div className="flex flex-col gap-0.5">
-          <label htmlFor={pushId} className="text-label">
-            Push notifications
-          </label>
-          <p className="text-small text-muted-foreground">
-            Coming soon when Uli can be installed on your phone.
-          </p>
-        </div>
-        <Switch id={pushId} checked={false} disabled />
       </div>
     </div>
   );
