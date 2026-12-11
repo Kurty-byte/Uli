@@ -263,15 +263,14 @@ export const getOwnerConversations = cache(
 export const getChatThread = cache(
   async (conversationId: string): Promise<ChatThreadData | null> => {
     const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
     const admin = createAdminClient();
-    const { data: conv } = await admin
-      .from("conversations")
-      .select(
-        `
+    // Run the local JWT check alongside the conversation fetch instead of a serial getUser() round trip.
+    const [{ data: claimsData }, { data: conv }] = await Promise.all([
+      supabase.auth.getClaims(),
+      admin
+        .from("conversations")
+        .select(
+          `
         id,
         status,
         blocked_at,
@@ -282,14 +281,16 @@ export const getChatThread = cache(
         tags!inner ( code, owner_id ),
         items ( id, name, lost_at, photo_path )
       `,
-      )
-      .eq("id", conversationId)
-      .maybeSingle();
+        )
+        .eq("id", conversationId)
+        .maybeSingle(),
+    ]);
+    const userId = claimsData?.claims?.sub;
 
     if (!conv) return null;
 
     let viewer: ChatViewer | null = null;
-    if (user && conv.tags.owner_id === user.id) {
+    if (userId && conv.tags.owner_id === userId) {
       viewer = "owner";
     } else {
       const cookieStore = await cookies();
