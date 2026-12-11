@@ -51,8 +51,8 @@ function TagsSkeleton() {
         <Skeleton className="hidden h-11 w-40 rounded-lg md:block" />
       </div>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <Skeleton className="h-52 rounded-xl" />
-        <Skeleton className="h-52 rounded-xl" />
+        <Skeleton className="h-96 rounded-xl md:h-52" />
+        <Skeleton className="h-96 rounded-xl md:h-52" />
         <Skeleton className="hidden h-52 rounded-xl xl:block" />
       </div>
     </div>

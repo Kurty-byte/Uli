@@ -459,11 +459,18 @@ export function TagsWorkspace({
                         "border-t-2 border-t-lost-foreground/60",
                     )}
                   >
+                    <ItemBanner
+                      tag={tag}
+                      onPreviewPhoto={(src, name) =>
+                        setPhotoPreview({ src, name })
+                      }
+                    />
                     <div className="flex flex-1 flex-col gap-4 p-5">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-3">
                           <ItemThumbnail
                             tag={tag}
+                            className="max-md:hidden"
                             onPreviewPhoto={(src, name) =>
                               setPhotoPreview({ src, name })
                             }
@@ -787,7 +794,8 @@ export function TagsWorkspace({
   );
 }
 
-function ItemThumbnail({
+/** Mobile-only (<768px) top banner for card tiles: 16:9 photo, or a short icon placeholder. */
+function ItemBanner({
   tag,
   onPreviewPhoto,
 }: {
@@ -801,8 +809,7 @@ function ItemThumbnail({
         type="button"
         onClick={() => onPreviewPhoto(photoUrl, name)}
         aria-label={`Preview photo of ${name}`}
-        title="Preview photo"
-        className="group relative size-10 shrink-0 cursor-pointer overflow-hidden rounded-md border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="group block aspect-video w-full cursor-pointer overflow-hidden border-b bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset md:hidden"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -814,7 +821,54 @@ function ItemThumbnail({
     );
   }
   return (
-    <span className="flex size-10 shrink-0 items-center justify-center rounded-md border bg-muted/40 text-muted-foreground">
+    <div className="flex h-20 items-center justify-center border-b bg-muted/40 text-muted-foreground md:hidden">
+      {tag.status === "unclaimed" ? (
+        <ScanLine aria-hidden="true" strokeWidth={1.75} className="size-7" />
+      ) : (
+        <Package aria-hidden="true" strokeWidth={1.75} className="size-7" />
+      )}
+    </div>
+  );
+}
+
+function ItemThumbnail({
+  tag,
+  className,
+  onPreviewPhoto,
+}: {
+  tag: DashboardTagRow;
+  className?: string;
+  onPreviewPhoto: (src: string, name: string) => void;
+}) {
+  if (tag.item?.photoUrl) {
+    const { photoUrl, name } = tag.item;
+    return (
+      <button
+        type="button"
+        onClick={() => onPreviewPhoto(photoUrl, name)}
+        aria-label={`Preview photo of ${name}`}
+        title="Preview photo"
+        className={cn(
+          "group relative size-10 shrink-0 cursor-pointer overflow-hidden rounded-md border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+          className,
+        )}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={photoUrl}
+          alt={name}
+          className="size-full object-cover transition-opacity group-hover:opacity-85"
+        />
+      </button>
+    );
+  }
+  return (
+    <span
+      className={cn(
+        "flex size-10 shrink-0 items-center justify-center rounded-md border bg-muted/40 text-muted-foreground",
+        className,
+      )}
+    >
       {tag.status === "unclaimed" ? (
         <ScanLine aria-hidden="true" strokeWidth={1.75} className="size-5" />
       ) : (
