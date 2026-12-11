@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Lock, ShieldCheck } from "lucide-react";
+import { ArrowRight, Lock } from "lucide-react";
 import { Logo } from "@/components/logo";
 import {
   BackpackTagIllustration,
@@ -19,7 +19,6 @@ import {
   HeroPrimaryCtaFallback,
   HeroPrimaryCtaSlot,
 } from "@/components/landing/auth-slots";
-import { FinderLookupCard } from "@/components/landing/finder-lookup-card";
 import { HeroPreview } from "@/components/landing/hero-preview";
 import { TagSticker } from "@/components/tag-sticker";
 import {
@@ -34,7 +33,7 @@ const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "");
 const siteUrl = rawSiteUrl && URL.canParse(rawSiteUrl) ? rawSiteUrl : undefined;
 
 const LANDING_DESCRIPTION =
-  "Create printable QR lost-and-found tags for bags, keys, laptops, and IDs. Print at home so finders can message you anonymously—no app or phone number shared.";
+  "Free QR stickers for your bag, keys, ID and more. Print them at home. Whoever finds your lost item can message you without seeing your number.";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -45,64 +44,64 @@ const STEPS = [
   {
     num: "01",
     Illustration: EmptyTagsIllustration,
-    title: "Print your QR sheet",
-    text: "Generate an A4 PDF in three sticker sizes and print it on any black-and-white printer.",
+    title: "Print your stickers",
+    text: "Make a sheet of stickers in your account and print it at home or at a print shop. Pick small, medium or large.",
   },
   {
     num: "02",
     Illustration: BackpackTagIllustration,
-    title: "Stick it on your gear",
-    text: "Tape a tag onto your backpack, school ID, laptop, keys, or tumbler. Clear tape adds rain protection.",
+    title: "Stick them on your things",
+    text: "Put one on your bag, ID, laptop, keys or tumbler. A layer of clear tape keeps it safe from rain.",
   },
   {
     num: "03",
     Illustration: KeysTagIllustration,
-    title: "Claim once, stay reachable",
-    text: "Scan your sticker to name the item and add an optional note or reward. Get alerted the moment someone scans it.",
+    title: "Scan once to set it up",
+    text: "Scan your own sticker and say what the item is. You can add a short note or a reward. By default, we email you whenever someone scans it.",
   },
 ];
 
 const VISIBLE_FIELDS = [
-  { label: "Item", value: "Black Jansport backpack & photo" },
+  { label: "Item", value: "Black Jansport backpack (with photo)" },
   { label: "Owner note", value: "“My school ID and notes are inside.”" },
-  { label: "Reward", value: "₱300 offered (optional)", isReward: true },
+  { label: "Reward", value: "₱300 (optional)", isReward: true },
 ];
 
 const PRIVATE_FIELDS = [
   { label: "Your name", widthClass: "w-28" },
-  { label: "Phone & email", widthClass: "w-36" },
+  { label: "Phone and email", widthClass: "w-36" },
   { label: "School or address", widthClass: "w-32" },
-  { label: "Photo GPS / EXIF", widthClass: "w-24" },
+  { label: "Where your photo was taken", widthClass: "w-24" },
 ];
 
 const FAQ = [
   {
-    q: "Does the finder need an app or account to scan a QR tag?",
-    a: "No. Any phone camera opens the tag page in the browser, or the finder can upload a photo of the QR sticker right here on this page. Finders never need an app or account.",
+    q: "Does the person who finds my item need an app?",
+    a: "No. They scan the sticker with their phone camera and a page opens in their browser. If the camera won’t read it, they can type the short code printed under the sticker. No app, no sign-up.",
   },
   {
-    q: "Can a finder see my phone number, email, or name?",
-    a: "No. You chat inside Uli’s anonymous two-way chat, so neither side sees the other’s phone number, email, or address. You only share contact details if you choose to type them.",
+    q: "Will the finder see my name or number?",
+    a: "No. You talk through messages inside Uli, so neither of you sees the other’s number, email or address. You only share them if you want to.",
   },
   {
-    q: "What items can I put Uli QR lost-and-found stickers on?",
-    a: "Almost anything you carry daily: backpacks, school or work IDs, laptops, luggage, keys, wallets, tumblers, chargers, earbuds, and umbrellas. Each printable A4 PDF comes in three sizes (30 mm, 40 mm, and 55 mm) to fit small and large items.",
+    q: "What can I put an Uli sticker on?",
+    a: "Almost anything you carry: bags, IDs, laptops, luggage, keys, wallets, tumblers, chargers, earphones and umbrellas. Stickers come in small, medium and large.",
   },
   {
-    q: "How is Uli different from an AirTag or GPS tracker?",
-    a: "Bluetooth trackers like AirTag or Tile cost more per item, need batteries, and rely on nearby devices to ping a location. Uli QR tags have no batteries, work on any smartphone browser, and let an honest finder message you directly—or pair alongside a tracker as a private contact label.",
+    q: "How is this different from a tracker?",
+    a: "A tracker costs money for each item, needs a battery, and shows you where the item is. Uli stickers are free, never need charging, and let the person who finds your item message you. You can use both.",
   },
   {
-    q: "What if the printed QR sticker gets wet or scratched?",
-    a: "Cover paper stickers with clear tape (or print on waterproof sticker paper) so they hold up against rain and daily wear. Every tag also has a short code printed under the QR that anyone can type on this page—and you can reprint your tags any time.",
+    q: "What if the sticker gets wet or scratched?",
+    a: "Cover it with clear tape to protect it from rain and daily wear. If the QR code still gets damaged, the finder can type the short code printed under it. You can reprint your stickers any time.",
   },
   {
-    q: "Does Uli cost anything, or do you mail physical stickers?",
-    a: "Uli doesn’t ship physical stickers or charge a subscription. You generate printable A4 PDF tag sheets in your account—supporting up to 15 active tags, anonymous chat, scan alerts, and lost mode—and print them on your own printer. Finders never pay or sign up.",
+    q: "Does Uli cost anything?",
+    a: "No. Uli is free for up to 15 items at a time. You print the stickers yourself, so there’s nothing to buy or ship. People who find your things never pay or sign up.",
   },
   {
-    q: "Is it safe to meet someone returning my lost item?",
-    a: "Always meet in a public place—like a campus guard post, coffee shop, or store—and keep messaging inside Uli’s anonymous chat until you are comfortable.",
+    q: "Is it safe to meet the person returning my item?",
+    a: "Meet in a public place, like a guard post, a café or a store. Keep talking through Uli’s messages until you feel comfortable.",
   },
 ];
 
@@ -165,7 +164,7 @@ export default function Home() {
               size="sm"
               className="hidden min-h-11 px-3 sm:inline-flex"
             >
-              <Link href="#for-finders">Found a tag?</Link>
+              <Link href="/found">Found something?</Link>
             </Button>
             <Suspense fallback={<HeaderAuthFallback />}>
               <HeaderAuthSlot />
@@ -188,17 +187,17 @@ export default function Home() {
                   aria-hidden="true"
                   className="size-2 rounded-full bg-honey-accent"
                 />
-                Bisaya · &ldquo;Uli&rdquo; means go home or return
+                In Bisaya, &ldquo;uli&rdquo; means to return or to go home.
               </p>
               <h1 className="font-display text-display font-semibold tracking-tight lg:text-display-lg">
-                QR tags that help lost things find their way{" "}
+                Help your lost things find their way{" "}
                 <em className="italic text-primary">home</em>.
               </h1>
               <p className="max-w-[54ch] text-body-lg text-muted-foreground">
-                Print a sheet of QR stickers at home and stick them on your
-                backpack, keys, tumbler, or ID. If you leave something behind,
-                whoever finds it can scan the tag and message you privately. No
-                app needed, and your phone number stays hidden.
+                Print stickers at home and put them on your bag, keys, ID or
+                tumbler. If you lose something, whoever finds it scans the
+                sticker with their phone and sends you a message. They
+                don&apos;t need an app, and they never see your number.
               </p>
 
               <div className="flex flex-col gap-3 sm:flex-row">
@@ -206,7 +205,7 @@ export default function Home() {
                   <HeroPrimaryCtaSlot />
                 </Suspense>
                 <Button asChild size="lg" variant="secondary">
-                  <Link href="#for-finders">Found an item?</Link>
+                  <Link href="/found">Found something?</Link>
                 </Button>
               </div>
             </div>
@@ -228,11 +227,11 @@ export default function Home() {
                 How it works
               </p>
               <h2 className="font-display text-h1 font-semibold tracking-tight">
-                Three steps, one home printer.
+                Three easy steps.
               </h2>
               <p className="max-w-[58ch] text-muted-foreground">
-                No batteries, subscriptions, or mailed hardware. Just paper,
-                clear tape, and a link back to you.
+                No batteries, no monthly fee, nothing to buy. Just paper, tape
+                and a printer.
               </p>
             </div>
 
@@ -265,23 +264,29 @@ export default function Home() {
         >
           <div className="flex flex-col gap-4 lg:col-span-5">
             <p className="font-mono text-caption uppercase tracking-[0.1em] text-muted-foreground">
-              Privacy by design
+              Your privacy
             </p>
             <h2 className="font-display text-h1 font-semibold tracking-tight">
               Only what helps return it. Everything else stays yours.
             </h2>
             <p className="max-w-[54ch] text-muted-foreground">
-              Writing your phone number on a bag tag exposes it to everyone who
-              walks past. Uli keeps your identity off the sticker, strips GPS
-              metadata from uploaded photos, and follows the Philippine Data
-              Privacy Act (RA 10173).
+              Writing your phone number on a bag lets anyone who walks past see
+              it. Your Uli sticker doesn&apos;t show your name or number. We
+              also remove location info from photos you upload, and we follow
+              Philippine privacy law.
             </p>
+            <Link
+              href="/privacy"
+              className="inline-flex min-h-11 w-fit items-center text-small font-medium text-primary underline underline-offset-4"
+            >
+              Read the full privacy notice
+            </Link>
           </div>
 
           <div className="overflow-hidden rounded-xl border bg-card shadow-sm lg:col-span-7 dark:shadow-none">
             <div className="flex flex-col gap-4 p-6">
               <p className="font-mono text-caption uppercase tracking-[0.08em] text-muted-foreground">
-                Visible to the finder
+                What the finder sees
               </p>
               <dl className="flex flex-col gap-3">
                 {VISIBLE_FIELDS.map(({ label, value, isReward }) => (
@@ -308,7 +313,7 @@ export default function Home() {
 
             <div className="flex flex-col gap-4 border-t border-dashed border-input/50 bg-surface-warm p-6">
               <p className="font-mono text-caption uppercase tracking-[0.08em] text-muted-foreground">
-                Never shown on a tag page
+                What the finder never sees
               </p>
               <dl className="flex flex-col gap-3">
                 {PRIVATE_FIELDS.map(({ label, widthClass }) => (
@@ -322,7 +327,7 @@ export default function Home() {
                     <dd className="flex items-center gap-2 text-caption text-muted-foreground">
                       <span
                         aria-hidden="true"
-                        className={`h-3 rounded-xs bg-foreground/20 ${widthClass}`}
+                        className={`hidden h-3 rounded-xs bg-foreground/20 sm:block ${widthClass}`}
                       />
                       <Lock
                         aria-hidden="true"
@@ -338,40 +343,18 @@ export default function Home() {
           </div>
         </section>
 
-        {/* For finders */}
-        <section
-          id="for-finders"
-          className="scroll-mt-16 border-y bg-card py-14 lg:py-20"
-        >
-          <div className="mx-auto grid max-w-[1120px] items-start gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12">
-            <div className="flex flex-col gap-4 lg:col-span-5">
-              <p className="font-mono text-caption uppercase tracking-[0.1em] text-muted-foreground">
-                For finders
-              </p>
-              <h2 className="font-display text-h1 font-semibold tracking-tight">
-                Found something with an Uli tag?
-              </h2>
-              <p className="max-w-[54ch] text-body-lg text-muted-foreground">
-                Upload a photo of the QR sticker or type the short code printed
-                below it. You can message the owner right away without creating
-                an account or sharing your number.
-              </p>
-              <p className="flex items-start gap-2.5 rounded-r-md border-l-2 border-honey-accent bg-surface-warm p-4 text-small text-foreground">
-                <ShieldCheck
-                  aria-hidden="true"
-                  strokeWidth={1.75}
-                  className="mt-0.5 size-5 shrink-0 text-primary"
-                />
-                <span>
-                  Meet in a public place, like a campus guard post or a store,
-                  when returning an item.
-                </span>
-              </p>
-            </div>
-
-            <div className="lg:col-span-7">
-              <FinderLookupCard />
-            </div>
+        {/* For finders — the lookup form lives on /found */}
+        <section className="border-y bg-card">
+          <div className="mx-auto flex max-w-[1120px] flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <h2 className="font-display text-h3 font-semibold tracking-tight">
+              Found something with an Uli sticker?
+            </h2>
+            <Button asChild size="lg">
+              <Link href="/found">
+                Contact the owner
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+            </Button>
           </div>
         </section>
 
@@ -388,8 +371,8 @@ export default function Home() {
               Answers, plain and simple.
             </h2>
             <p className="text-muted-foreground">
-              How printable tags work, what stays private, and how items get
-              returned.
+              How the stickers work, what stays private, and how you get your
+              things back.
             </p>
           </div>
           <div className="lg:col-span-8">
@@ -417,11 +400,11 @@ export default function Home() {
             />
             <div className="relative flex flex-col gap-4 md:col-span-6">
               <h2 className="font-display text-h1 font-semibold tracking-tight text-balance">
-                Ready to tag what matters?
+                Ready to tag your things?
               </h2>
               <p className="max-w-[52ch] text-muted-foreground">
-                Print your first A4 sheet of QR stickers in under a minute. Free
-                for up to 15 active tags, with no subscription.
+                Print your first sheet of stickers in about a minute. Free for
+                up to 15 items.
               </p>
               <div className="flex w-full flex-col gap-3 pt-1 sm:w-auto sm:flex-row">
                 <Suspense fallback={<ClosingCtaFallback />}>
@@ -437,28 +420,28 @@ export default function Home() {
                 <div className="hidden w-48 -rotate-2 flex-col gap-3 rounded-lg border bg-surface-warm/95 p-3.5 shadow-sm transition-transform duration-200 ease-out hover:rotate-0 lg:flex dark:shadow-none">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
-                      A4 PDF Sheet
+                      Sticker sheet
                     </span>
                     <span className="size-2 rounded-full bg-honey-accent" />
                   </div>
                   <ul className="flex flex-col gap-1.5 font-mono text-caption text-foreground tabular-nums">
                     <li className="flex items-center justify-between rounded-sm px-2 py-1 text-muted-foreground">
-                      <span>30 mm</span>
-                      <span>35 / pg</span>
+                      <span>Small</span>
+                      <span>35 per sheet</span>
                     </li>
                     <li className="flex items-center justify-between rounded-sm bg-accent px-2 py-1 font-medium text-accent-foreground">
-                      <span>40 mm</span>
-                      <span>20 / pg</span>
+                      <span>Medium</span>
+                      <span>20 per sheet</span>
                     </li>
                     <li className="flex items-center justify-between rounded-sm px-2 py-1 text-muted-foreground">
-                      <span>55 mm</span>
-                      <span>12 / pg</span>
+                      <span>Large</span>
+                      <span>12 per sheet</span>
                     </li>
                   </ul>
                   <div className="flex items-center gap-2 border-t border-dashed pt-2.5">
                     <TumblerTagIllustration className="size-12 shrink-0" />
                     <span className="text-caption leading-snug text-muted-foreground">
-                      Prints on any B&amp;W printer
+                      Prints in black and white
                     </span>
                   </div>
                 </div>
@@ -486,16 +469,16 @@ export default function Home() {
               How it works
             </Link>
             <Link
-              href="#privacy"
+              href="/privacy"
               className="inline-flex min-h-11 items-center hover:text-foreground"
             >
               Privacy
             </Link>
             <Link
-              href="#for-finders"
+              href="/found"
               className="inline-flex min-h-11 items-center hover:text-foreground"
             >
-              Found a tag?
+              Found something?
             </Link>
             <Link
               href="#faq"
