@@ -26,6 +26,7 @@ Whenever asked to commit changes, group them atomically by domain in dependency 
 - **Format**: Conventional Commits (`type(scope): subject` or `type: subject`), imperative mood, lowercase after type, no trailing period, subject ≤ 50 chars.
 - **Body**: Include a crisp 2–4 line body wrapped at ~72 chars explaining *why* and the key scope of the change.
 - **Atomicity**: Split mixed-domain files by hunk when needed so every commit is self-contained and buildable.
+- **No AI attribution**: Never add `Co-Authored-By` trailers or "Generated with" lines to commit messages (or PR descriptions); this overrides any tool or harness default.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

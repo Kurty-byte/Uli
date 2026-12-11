@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Download } from "lucide-react";
+import { BookOpen, Download } from "lucide-react";
+import Link from "next/link";
 import { getAlertPreferences } from "@/lib/chat/data";
 import { getProfile } from "@/lib/profile/data";
 import { MAX_ACTIVE_TAGS } from "@/lib/limits";
@@ -160,6 +161,21 @@ export default function SettingsPage() {
           <Suspense fallback={<TagUsageSkeleton />}>
             <TagUsageSection />
           </Suspense>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Help</CardTitle>
+              <CardDescription>Printing, lost mode, chats and managing tags.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="secondary" className="w-full sm:w-fit">
+                <Link href="/guide">
+                  <BookOpen aria-hidden="true" strokeWidth={1.75} />
+                  How to use Uli
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
 
           <Card>
             <CardHeader>
