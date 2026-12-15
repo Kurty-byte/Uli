@@ -50,3 +50,5 @@ next-env.d.ts
 /docs/handoff
 /docs/task
 /brag*
+/.impeccable
+/.github/hooks
