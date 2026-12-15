@@ -53,14 +53,14 @@ export async function HeroPrimaryCtaSlot() {
 
   return (
     <Button asChild size="lg">
-      <Link href="/sign-up">Create your QR tags</Link>
+      <Link href="/sign-up">Make your stickers</Link>
     </Button>
   );
 }
 
 export function HeroPrimaryCtaFallback() {
   return (
-    <Skeleton className="h-14 w-full rounded-md sm:w-52" aria-hidden="true" />
+    <Skeleton className="h-14 w-full rounded-md sm:w-48" aria-hidden="true" />
   );
 }
 
@@ -85,7 +85,7 @@ export async function ClosingCtaSlot() {
   return (
     <>
       <Button asChild size="lg">
-        <Link href="/sign-up">Create your QR tags</Link>
+        <Link href="/sign-up">Make your stickers</Link>
       </Button>
       <Button asChild size="lg" variant="secondary">
         <Link href="/sign-in">Sign in</Link>
@@ -96,7 +96,7 @@ export async function ClosingCtaSlot() {
 
 export function ClosingCtaFallback() {
   return (
-    <Skeleton className="h-14 w-full rounded-md sm:w-52" aria-hidden="true" />
+    <Skeleton className="h-14 w-full rounded-md sm:w-48" aria-hidden="true" />
   );
 }
 

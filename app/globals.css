@@ -202,42 +202,6 @@
   background-size: 20px 20px;
 }
 
-.hero-dot-grid-mask {
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    transparent 38%,
-    black 72%,
-    black 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    transparent 38%,
-    black 72%,
-    black 100%
-  );
-}
-
-@media (min-width: 1024px) {
-  .hero-dot-grid-mask {
-    mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      transparent 28%,
-      black 62%,
-      black 100%
-    );
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      transparent 28%,
-      black 62%,
-      black 100%
-    );
-  }
-}
-
 @keyframes top-loader {
   0% {
     transform: translateX(-100%);
@@ -280,27 +244,193 @@
   }
 }
 
-/* Short wiggle at the end of each 5s cycle: first nudge ~4.3s after load. */
-@keyframes sticker-wiggle {
-  0%, 86%, 100% {
-    transform: rotate(0deg);
+/* Landing route: draws once in the hero, then follows the scroll. Fully drawn without support or with reduced motion. */
+@keyframes cut-line-across {
+  from {
+    clip-path: inset(0 100% 0 -100%);
   }
-  89% {
-    transform: rotate(-4deg);
-  }
-  92% {
-    transform: rotate(3deg);
-  }
-  95% {
-    transform: rotate(-2deg);
-  }
-  98% {
-    transform: rotate(1deg);
+  to {
+    clip-path: inset(0 -100%);
   }
 }
 
-.animate-sticker-wiggle {
-  animation: sticker-wiggle 5s ease-in-out infinite;
+@keyframes cut-line-back {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0 -100%);
+  }
+}
+
+/* Below lg: the line's tip stays 60% down the screen while the page scrolls past it. */
+@keyframes cut-line-down {
+  from {
+    clip-path: inset(0 -100% 100%);
+  }
+  to {
+    clip-path: inset(0 -100%);
+  }
+}
+
+/* Points sampled from the mobile CutLine path in app/page.tsx: resample them if that path changes. */
+@keyframes cut-line-ride {
+  0% {
+    transform: translate(40%, 11%) scale(0);
+  }
+  11% {
+    transform: translate(40%, 11%) rotate(-16deg) scale(0);
+  }
+  11.5% {
+    transform: translate(48.3%, 11.5%) rotate(-16deg);
+  }
+  12.3% {
+    transform: translate(56.4%, 12.3%) rotate(-14.9deg);
+  }
+  13.4% {
+    transform: translate(64.1%, 13.4%) rotate(-13.2deg);
+  }
+  14.8% {
+    transform: translate(71%, 14.8%) rotate(-11.4deg);
+  }
+  16.3% {
+    transform: translate(76.8%, 16.3%) rotate(-9.2deg);
+  }
+  18.1% {
+    transform: translate(81.1%, 18.1%) rotate(-6.4deg);
+  }
+  20% {
+    transform: translate(83.6%, 20%) rotate(-2.8deg);
+  }
+  22% {
+    transform: translate(84%, 22%) rotate(1.2deg);
+  }
+  24.1% {
+    transform: translate(80.1%, 24.1%) rotate(10.7deg);
+  }
+  25.6% {
+    transform: translate(71.1%, 25.6%) rotate(14.8deg);
+  }
+  26.8% {
+    transform: translate(58.8%, 26.8%) rotate(16deg);
+  }
+  28% {
+    transform: translate(44.8%, 28%) rotate(16deg);
+  }
+  29.3% {
+    transform: translate(30.8%, 29.3%) rotate(15.2deg);
+  }
+  31% {
+    transform: translate(18.8%, 31%) rotate(12.5deg);
+  }
+  33.4% {
+    transform: translate(10.2%, 33.4%) rotate(7.2deg);
+  }
+  36.7% {
+    transform: translate(7%, 36.7%) rotate(0deg);
+  }
+  53.2% {
+    transform: translate(7%, 53.2%) rotate(0deg);
+  }
+  58.3% {
+    transform: translate(10.7%, 58.3%) rotate(-5.8deg);
+  }
+  61.7% {
+    transform: translate(20.4%, 61.7%) rotate(-11.6deg);
+  }
+  63.9% {
+    transform: translate(34.2%, 63.9%) rotate(-15.3deg);
+  }
+  65.2% {
+    transform: translate(50%, 65.2%) rotate(-16deg);
+  }
+  66.2% {
+    transform: translate(65.8%, 66.2%) rotate(-16deg);
+  }
+  67.5% {
+    transform: translate(79.6%, 67.5%) rotate(-14.8deg);
+  }
+  69.4% {
+    transform: translate(89.3%, 69.4%) rotate(-9deg);
+  }
+  72.4% {
+    transform: translate(93%, 72.4%) rotate(0deg);
+  }
+  75.4% {
+    transform: translate(92.3%, 75.4%) rotate(1.9deg);
+  }
+  78% {
+    transform: translate(90.3%, 78%) rotate(3.6deg);
+  }
+  80.2% {
+    transform: translate(87.6%, 80.2%) rotate(4.9deg);
+  }
+  82.3% {
+    transform: translate(84.4%, 82.3%) rotate(5.6deg);
+  }
+  84.3% {
+    transform: translate(81.1%, 84.3%) rotate(5.4deg);
+  }
+  86.3% {
+    transform: translate(78.2%, 86.3%) rotate(4.4deg);
+  }
+  88.5% {
+    transform: translate(76.1%, 88.5%) rotate(2.7deg);
+  }
+  91% {
+    transform: translate(75%, 91%) rotate(0.5deg);
+  }
+  92.8% {
+    transform: translate(74.2%, 92.8%) rotate(2.8deg);
+  }
+  94.3% {
+    transform: translate(72.5%, 94.3%) rotate(5.2deg);
+  }
+  95.6% {
+    transform: translate(69.9%, 95.6%) rotate(7.5deg);
+  }
+  96.8% {
+    transform: translate(66.7%, 96.8%) rotate(9.6deg);
+  }
+  97.8% {
+    transform: translate(63%, 97.8%) rotate(11.3deg);
+  }
+  98.7% {
+    transform: translate(58.9%, 98.7%) rotate(12.7deg);
+  }
+  99.4% {
+    transform: translate(54.5%, 99.4%) rotate(13.9deg);
+  }
+  100% {
+    transform: translate(50%, 100%) rotate(0deg);
+  }
+}
+
+.cut-line-rider {
+  display: none;
+  transform-origin: 0 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cut-line-draw {
+    animation: cut-line-across 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @supports (animation-timeline: view()) {
+    .cut-line-scroll {
+      animation: cut-line-back linear both;
+      animation-timeline: view();
+      animation-range: entry 15% entry 90%;
+    }
+    .cut-line-trail,
+    .cut-line-rider {
+      animation: cut-line-down linear both;
+      animation-timeline: view(block 60% 40%);
+    }
+    .cut-line-rider {
+      display: block;
+      animation-name: cut-line-ride;
+    }
+  }
 }
 
 .animate-lost-pulse {

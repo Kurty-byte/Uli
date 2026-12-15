@@ -1,14 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Lock } from "lucide-react";
+import { ArrowRight, CircleCheck, Gift, Lock, MessageCircle } from "lucide-react";
 import { Logo } from "@/components/logo";
-import {
-  BackpackTagIllustration,
-  EmptyTagsIllustration,
-  KeysTagIllustration,
-  TumblerTagIllustration,
-} from "@/components/illustrations";
 import {
   ClosingCtaFallback,
   ClosingCtaSlot,
@@ -19,7 +13,14 @@ import {
   HeroPrimaryCtaFallback,
   HeroPrimaryCtaSlot,
 } from "@/components/landing/auth-slots";
-import { HeroPreview } from "@/components/landing/hero-preview";
+import {
+  CutLine,
+  TaggedBackpack,
+  TaggedEarbuds,
+  TaggedIdCard,
+  TaggedLaptop,
+  TaggedTumbler,
+} from "@/components/landing/journey-art";
 import { TagSticker } from "@/components/tag-sticker";
 import {
   Accordion,
@@ -42,29 +43,27 @@ export const metadata: Metadata = {
 
 const STEPS = [
   {
-    num: "01",
-    Illustration: EmptyTagsIllustration,
     title: "Print your stickers",
     text: "Make a sheet of stickers in your account and print it at home or at a print shop. Pick small, medium or large.",
   },
   {
-    num: "02",
-    Illustration: BackpackTagIllustration,
     title: "Stick them on your things",
     text: "Put one on your bag, ID, laptop, keys or tumbler. A layer of clear tape keeps it safe from rain.",
   },
   {
-    num: "03",
-    Illustration: KeysTagIllustration,
     title: "Scan once to set it up",
     text: "Scan your own sticker and say what the item is. You can add a short note or a reward. By default, we email you whenever someone scans it.",
   },
 ];
 
+const SHEET_CODES = [
+  "a1Qm", "k2Xp", "r3Az", "t4Lc", "w5Yd", "n6Ke", "h7Vb", "z8Ju", "c9Fs",
+];
+
 const VISIBLE_FIELDS = [
-  { label: "Item", value: "Black Jansport backpack (with photo)" },
-  { label: "Owner note", value: "“My school ID and notes are inside.”" },
-  { label: "Reward", value: "₱300 (optional)", isReward: true },
+  { label: "Item", value: "Blue tumbler (with photo)" },
+  { label: "Owner note", value: "“It was a gift from my lola.”" },
+  { label: "Reward", value: "₱500 (optional)", isReward: true },
 ];
 
 const PRIVATE_FIELDS = [
@@ -147,7 +146,7 @@ export default function Home() {
       </a>
 
       <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur-[2px]">
-        <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
+        <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
           <Logo />
           <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2">
             <Button
@@ -174,102 +173,225 @@ export default function Home() {
       </header>
 
       <main id="main">
-        {/* Hero */}
-        <section className="relative overflow-hidden">
-          <div
-            aria-hidden="true"
-            className="bg-dot-grid hero-dot-grid-mask pointer-events-none absolute inset-0"
-          />
-          <div className="relative mx-auto grid max-w-[1120px] items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:py-20">
-            <div className="flex flex-col gap-6 lg:col-span-6">
-              <p className="flex items-center gap-2 font-mono text-caption uppercase tracking-[0.1em] text-muted-foreground">
-                <span
-                  aria-hidden="true"
-                  className="size-2 rounded-full bg-honey-accent"
-                />
-                In Bisaya, &ldquo;uli&rdquo; means to return or to go home.
-              </p>
-              <h1 className="font-display text-display font-semibold tracking-tight lg:text-display-lg">
-                Help your lost things find their way{" "}
-                <em className="italic text-primary">home</em>.
-              </h1>
-              <p className="max-w-[54ch] text-body-lg text-muted-foreground">
-                Print stickers at home and put them on your bag, keys, ID or
-                tumbler. If you lose something, whoever finds it scans the
-                sticker with their phone and sends you a message. They
-                don&apos;t need an app, and they never see your number.
-              </p>
+        {/* Hero: one lost tumbler starts its trip home along the cut line */}
+        <section className="relative overflow-x-clip [--hero:clamp(2.625rem,8vw,7.25rem)]">
+          <div className="relative mx-auto max-w-[1280px] px-4 pt-10 pb-14 sm:px-6 lg:pt-8 lg:pb-16">
+            <CutLine
+              d="M-100 64H18C30 64 28 88 46 88S60 60 72 60S88 78 88 101"
+              className="cut-line-draw hidden lg:block"
+            />
+            <h1 className="relative font-display text-[length:var(--hero)] leading-none font-semibold tracking-[-0.025em] text-balance lg:text-wrap">
+              Lost things can find their{" "}
+              <br className="hidden lg:block" />
+              way <span className="text-primary">home</span>
+            </h1>
 
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <Suspense fallback={<HeroPrimaryCtaFallback />}>
-                  <HeroPrimaryCtaSlot />
-                </Suspense>
-                <Button asChild size="lg" variant="secondary">
-                  <Link href="/found">Found something?</Link>
-                </Button>
+            <div className="mt-6 grid gap-x-8 gap-y-12 lg:mt-8 lg:grid-cols-12 lg:gap-y-10">
+              <div className="flex flex-col gap-5 lg:col-span-5 lg:col-start-8 lg:mt-[calc(var(--hero)*-0.85)]">
+                <p className="max-w-[54ch] text-body-lg text-pretty text-muted-foreground">
+                  Put a free sticker on your tumbler today. If you lose it, whoever
+                  finds it scans the sticker and sends you a message. They
+                  don&apos;t need an app, and they never see your number.
+                </p>
+                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                  <Suspense fallback={<HeroPrimaryCtaFallback />}>
+                    <HeroPrimaryCtaSlot />
+                  </Suspense>
+                  <Button asChild size="lg" variant="secondary">
+                    <Link href="/found">Found something?</Link>
+                  </Button>
+                </div>
               </div>
-            </div>
 
-            <div className="lg:col-span-6">
-              <HeroPreview videoSrc="/uli-demo.mp4" posterSrc="/uli-demo.jpg" />
+              <div className="relative flex flex-col items-start gap-16 sm:items-center lg:contents">
+                {/* Reaches past the hero, behind the tumbler in the next section */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 -bottom-[174px] sm:-bottom-[214px] lg:hidden"
+                >
+                  <CutLine d="M40 11C62 11.9 86 16.5 84 22C82 28.4 7 26.6 7 36.7V53.2C7 69.7 93 62.3 93 72.4C93 81 76 84 75 91C74.3 96 62 98.5 50 100" className="cut-line-trail" />
+                  <div className="cut-line-rider absolute inset-0">
+                    <TagSticker
+                      code="k7QmX2pAz9"
+                      variant="mark"
+                      className="w-9 -translate-1/2 shadow-[var(--shadow-sticker)] dark:shadow-none"
+                    />
+                  </div>
+                </div>
+                <figure className="relative flex w-[56%] max-w-[300px] flex-col items-center gap-6 lg:col-span-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:w-full lg:justify-self-center">
+                  <TaggedTumbler className="w-full -rotate-6" />
+                  <figcaption className="bg-background px-2 text-h4 font-bold">
+                    Left at the library
+                  </figcaption>
+                </figure>
+
+                <figure className="relative flex w-[272px] flex-col items-center gap-6 self-end sm:self-center lg:col-span-3 lg:col-start-5 lg:row-span-2 lg:row-start-1 lg:w-full lg:max-w-[290px] lg:self-start">
+                  <div
+                    aria-hidden="true"
+                    className="flex w-full rotate-2 flex-col gap-3.5 rounded-[2.25rem] border-[7px] border-foreground/90 bg-card px-4 xl:px-5 pt-7 pb-16 shadow-md dark:border-input dark:shadow-none"
+                  >
+                    <p className="text-small text-muted-foreground">
+                      You found something that belongs to someone.
+                    </p>
+                    <p className="text-h2">Blue tumbler</p>
+                    <p>&ldquo;It was a gift from my lola. Thank you for returning it!&rdquo;</p>
+                    <p className="flex items-center gap-2 rounded-sm bg-reward px-2.5 py-2 text-small font-medium text-reward-foreground">
+                      <Gift strokeWidth={1.75} className="size-4 shrink-0" />
+                      Reward offered: ₱500
+                    </p>
+                    <p className="flex h-13 items-center justify-center gap-2 rounded-md bg-primary text-small font-medium whitespace-nowrap xl:text-label text-primary-foreground">
+                      <MessageCircle strokeWidth={1.75} className="size-5" />
+                      Message the owner
+                    </p>
+                  </div>
+                  <figcaption className="bg-background px-2 text-h4 font-bold">
+                    Scanned by a classmate
+                  </figcaption>
+                </figure>
+
+                <figure className="relative flex w-full max-w-[400px] flex-col gap-3 lg:col-span-5 lg:col-start-8 lg:self-end lg:justify-self-end">
+                  <p className="w-fit max-w-[85%] rounded-[18px] rounded-bl-sm border bg-card px-4 py-3">
+                    Hi! I found your tumbler by the library.
+                  </p>
+                  <p className="w-fit max-w-[85%] self-end rounded-[18px] rounded-br-sm bg-primary px-4 py-3 text-primary-foreground">
+                    Thank you! Can we meet at the main gate?
+                  </p>
+                  <figcaption className="mt-3 w-fit bg-background px-2 text-h4 font-bold">
+                    You get the message
+                  </figcaption>
+                </figure>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* How it works — 3-column stationery strip */}
+        {/* The trip ends: the same tumbler, back on the table */}
+        <section className="relative overflow-hidden">
+          <div className="relative mx-auto grid max-w-[1280px] items-center gap-10 px-4 pb-16 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:pt-32 lg:pb-24">
+            <CutLine
+              d="M88 -1C88 12 76 10 62 10S39 14 39 30C39 40 35 45 29.2 47"
+              className="cut-line-scroll hidden lg:block"
+            />
+            <div
+              aria-hidden="true"
+              className="relative mx-auto aspect-[640/500] w-full max-w-[480px] lg:col-span-7 lg:max-w-[640px]"
+            >
+              <svg
+                viewBox="0 0 640 500"
+                stroke="var(--foreground)"
+                strokeWidth="3"
+                strokeLinejoin="round"
+                className="absolute inset-0 size-full fill-[#E9D6B4] dark:fill-[#6E4B11]"
+              >
+                <path d="M62 420h26l-8 78H66zM552 420h26l-4 78h-14z" />
+                <rect x="2" y="400" width="636" height="28" rx="6" />
+              </svg>
+              <TaggedIdCard className="absolute bottom-[20%] left-[1%] w-[38%]" />
+              <TaggedEarbuds className="absolute bottom-[19.8%] left-[63%] w-[28.5%]" />
+              <TaggedTumbler className="absolute bottom-[19.2%] left-[27%] w-[46%]" />
+            </div>
+            <div className="flex flex-col gap-5 lg:col-span-5">
+              <h2 className="font-display text-display font-semibold tracking-tight text-balance lg:text-display-lg">
+                Back where it belongs
+              </h2>
+              <p className="max-w-[54ch] text-body-lg text-pretty text-muted-foreground">
+                You two agree on a public place to meet, and your tumbler comes
+                home. In Bisaya, &ldquo;uli&rdquo; means to return or to go
+                home.
+              </p>
+              <div className="flex max-w-[440px] flex-col gap-2 rounded-md bg-success p-4 text-success-foreground">
+                <p className="flex items-center gap-2 font-medium">
+                  <CircleCheck
+                    aria-hidden="true"
+                    strokeWidth={1.75}
+                    className="size-5 shrink-0"
+                  />
+                  This item was marked as returned.
+                </p>
+                <p>Owner&apos;s note: &ldquo;My lola will be so happy!&rdquo;</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* How it works */}
         <section
           id="how-it-works"
-          className="scroll-mt-16 border-y bg-card py-14 lg:py-20"
+          className="scroll-mt-16 overflow-hidden border-y bg-card"
         >
-          <div className="mx-auto flex max-w-[1120px] flex-col gap-10 px-4 sm:px-6">
-            <div className="flex flex-col gap-2">
-              <p className="font-mono text-caption uppercase tracking-[0.1em] text-muted-foreground">
-                How it works
-              </p>
-              <h2 className="font-display text-h1 font-semibold tracking-tight">
-                Three easy steps.
+          <div className="mx-auto grid max-w-[1280px] gap-x-12 gap-y-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-y-8 lg:pt-20 lg:pb-0">
+            <div className="flex flex-col gap-3 lg:col-span-5 lg:col-start-5">
+              <h2 className="font-display text-display font-semibold tracking-tight">
+                Print, stick, scan
               </h2>
-              <p className="max-w-[58ch] text-muted-foreground">
+              <p className="max-w-[58ch] text-body-lg text-muted-foreground">
                 No batteries, no monthly fee, nothing to buy. Just paper, tape
                 and a printer.
               </p>
             </div>
 
-            <ol className="grid gap-10 md:grid-cols-3 md:gap-0 md:divide-x md:divide-border">
-              {STEPS.map(({ num, Illustration, title, text }) => (
-                <li
-                  key={title}
-                  className="flex flex-col gap-4 md:px-8 md:first:pl-0 md:last:pr-0"
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <span className="font-display text-h1 font-semibold text-primary/45 tabular-nums">
-                      {num}
+            {/* A printed sheet with one sticker already peeled off */}
+            <div
+              aria-hidden="true"
+              className="self-center lg:col-span-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:pb-20"
+            >
+              <ul className="mx-auto grid max-w-[380px] -rotate-2 grid-cols-3 gap-3 rounded-sm border bg-white p-5 shadow-md dark:shadow-none">
+                {SHEET_CODES.map((code, i) => (
+                  <li
+                    key={code}
+                    className="border-2 border-dashed border-[#757068] p-1.5"
+                  >
+                    <TagSticker
+                      code={code}
+                      variant="mark"
+                      className={i === 4 ? "invisible" : "ring-0"}
+                    />
+                    <span className="block text-center font-mono text-[10px] text-black">
+                      {i === 4 ? "" : code}
                     </span>
-                    <Illustration className="size-24" />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <h3 className="text-h3">{title}</h3>
-                    <p className="text-muted-foreground">{text}</p>
-                  </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <ol className="flex flex-col divide-y self-start border-y lg:col-span-5 lg:col-start-5 lg:mb-20">
+              {STEPS.map(({ title, text }, i) => (
+                <li key={title} className="flex flex-col gap-1.5 py-5">
+                  <h3 className="text-h3">
+                    {i + 1}. {title}
+                  </h3>
+                  <p className="max-w-[58ch] text-muted-foreground">{text}</p>
                 </li>
               ))}
             </ol>
+
+            <figure className="mx-auto flex w-full max-w-[280px] flex-col gap-3 lg:col-span-3 lg:col-start-10 lg:row-span-2 lg:row-start-1 lg:pb-20">
+              <video
+                src="/uli-demo.mp4"
+                poster="/uli-demo.jpg"
+                controls
+                playsInline
+                preload="none"
+                aria-label="Uli demo video"
+                className="aspect-[9/16] w-full rounded-lg border bg-[#F8F5EF] shadow-md dark:shadow-none"
+              />
+              <figcaption className="text-center text-small text-muted-foreground">
+                Watch the 1-min demo
+              </figcaption>
+            </figure>
           </div>
         </section>
 
         {/* Privacy — Asymmetric editorial + Tag Specimen Slip */}
         <section
           id="privacy"
-          className="mx-auto grid max-w-[1120px] scroll-mt-16 items-start gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:py-20"
+          className="mx-auto grid max-w-[1280px] scroll-mt-16 items-start gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:py-20"
         >
           <div className="flex flex-col gap-4 lg:col-span-5">
-            <p className="font-mono text-caption uppercase tracking-[0.1em] text-muted-foreground">
-              Your privacy
-            </p>
-            <h2 className="font-display text-h1 font-semibold tracking-tight">
-              Only what helps return it. Everything else stays yours.
+            <h2 className="font-display text-h1 font-semibold tracking-tight text-balance">
+              Finders see the item, never you
             </h2>
-            <p className="max-w-[54ch] text-muted-foreground">
+            <p className="max-w-[54ch] text-pretty text-muted-foreground">
               Writing your phone number on a bag lets anyone who walks past see
               it. Your Uli sticker doesn&apos;t show your name or number. We
               also remove location info from photos you upload, and we follow
@@ -285,7 +407,7 @@ export default function Home() {
 
           <div className="overflow-hidden rounded-xl border bg-card shadow-sm lg:col-span-7 dark:shadow-none">
             <div className="flex flex-col gap-4 p-6">
-              <p className="font-mono text-caption uppercase tracking-[0.08em] text-muted-foreground">
+              <p className="text-label font-medium">
                 What the finder sees
               </p>
               <dl className="flex flex-col gap-3">
@@ -312,7 +434,7 @@ export default function Home() {
             </div>
 
             <div className="flex flex-col gap-4 border-t border-dashed border-input/50 bg-surface-warm p-6">
-              <p className="font-mono text-caption uppercase tracking-[0.08em] text-muted-foreground">
+              <p className="text-label font-medium">
                 What the finder never sees
               </p>
               <dl className="flex flex-col gap-3">
@@ -332,7 +454,7 @@ export default function Home() {
                       <Lock
                         aria-hidden="true"
                         strokeWidth={1.75}
-                        className="size-3.5 shrink-0 text-primary"
+                        className="size-4 shrink-0 text-primary"
                       />
                       <span>Hidden</span>
                     </dd>
@@ -345,14 +467,18 @@ export default function Home() {
 
         {/* For finders — the lookup form lives on /found */}
         <section className="border-y bg-card">
-          <div className="mx-auto flex max-w-[1120px] flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="mx-auto flex max-w-[1280px] flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <h2 className="font-display text-h3 font-semibold tracking-tight">
               Found something with an Uli sticker?
             </h2>
-            <Button asChild size="lg">
+            <Button asChild size="lg" variant="secondary">
               <Link href="/found">
                 Contact the owner
-                <ArrowRight aria-hidden="true" className="size-4" />
+                <ArrowRight
+                  aria-hidden="true"
+                  strokeWidth={1.75}
+                  className="size-5"
+                />
               </Link>
             </Button>
           </div>
@@ -361,14 +487,11 @@ export default function Home() {
         {/* FAQ — Open editorial split */}
         <section
           id="faq"
-          className="mx-auto grid max-w-[1120px] scroll-mt-16 gap-8 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:py-20"
+          className="mx-auto grid max-w-[1280px] scroll-mt-16 gap-8 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:py-20"
         >
           <div className="flex flex-col gap-2 lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
-            <p className="font-mono text-caption uppercase tracking-[0.1em] text-muted-foreground">
-              Common questions
-            </p>
             <h2 className="font-display text-h1 font-semibold tracking-tight">
-              Answers, plain and simple.
+              Common questions
             </h2>
             <p className="text-muted-foreground">
               How the stickers work, what stays private, and how you get your
@@ -379,7 +502,7 @@ export default function Home() {
             <Accordion type="single" collapsible className="border-t">
               {FAQ.map(({ q, a }) => (
                 <AccordionItem key={q} value={q}>
-                  <AccordionTrigger className="min-h-11 text-left text-h4">
+                  <AccordionTrigger className="min-h-12 items-center text-left text-h4 transition-colors">
                     {q}
                   </AccordionTrigger>
                   <AccordionContent className="text-base text-muted-foreground">
@@ -391,20 +514,16 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Closing CTA — Stationery card */}
-        <section className="mx-auto max-w-[1120px] px-4 pb-16 sm:px-6">
-          <div className="relative grid items-center gap-8 overflow-hidden rounded-xl border bg-card p-8 shadow-sm sm:p-10 md:grid-cols-12 lg:gap-10 lg:p-12 dark:shadow-none">
-            <div
-              aria-hidden="true"
-              className="bg-dot-grid hero-dot-grid-mask pointer-events-none absolute inset-0 opacity-60"
-            />
-            <div className="relative flex flex-col gap-4 md:col-span-6">
-              <h2 className="font-display text-h1 font-semibold tracking-tight text-balance">
-                Ready to tag your things?
+        {/* Closing CTA */}
+        <section className="overflow-hidden bg-[#CCD9E6] dark:bg-accent">
+          <div className="mx-auto grid max-w-[1280px] gap-10 px-4 pt-14 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:pt-20">
+            <div className="flex flex-col gap-5 lg:col-span-6 lg:pb-20">
+              <h2 className="font-display text-display font-semibold tracking-tight text-balance lg:text-display-lg">
+                Put a sticker on it before it goes missing
               </h2>
-              <p className="max-w-[52ch] text-muted-foreground">
-                Print your first sheet of stickers in about a minute. Free for
-                up to 15 items.
+              <p className="max-w-[52ch] text-body-lg">
+                Free for up to 15 items. The stickers print fine in black and
+                white.
               </p>
               <div className="flex w-full flex-col gap-3 pt-1 sm:w-auto sm:flex-row">
                 <Suspense fallback={<ClosingCtaFallback />}>
@@ -412,54 +531,19 @@ export default function Home() {
                 </Suspense>
               </div>
             </div>
-            <div
-              aria-hidden="true"
-              className="relative hidden items-center justify-center md:col-span-6 md:flex lg:justify-end"
-            >
-              <div className="flex items-center gap-4">
-                <div className="hidden w-48 -rotate-2 flex-col gap-3 rounded-lg border bg-surface-warm/95 p-3.5 shadow-sm transition-transform duration-200 ease-out hover:rotate-0 lg:flex dark:shadow-none">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
-                      Sticker sheet
-                    </span>
-                    <span className="size-2 rounded-full bg-honey-accent" />
-                  </div>
-                  <ul className="flex flex-col gap-1.5 font-mono text-caption text-foreground tabular-nums">
-                    <li className="flex items-center justify-between rounded-sm px-2 py-1 text-muted-foreground">
-                      <span>Small</span>
-                      <span>35 per sheet</span>
-                    </li>
-                    <li className="flex items-center justify-between rounded-sm bg-accent px-2 py-1 font-medium text-accent-foreground">
-                      <span>Medium</span>
-                      <span>20 per sheet</span>
-                    </li>
-                    <li className="flex items-center justify-between rounded-sm px-2 py-1 text-muted-foreground">
-                      <span>Large</span>
-                      <span>12 per sheet</span>
-                    </li>
-                  </ul>
-                  <div className="flex items-center gap-2 border-t border-dashed pt-2.5">
-                    <TumblerTagIllustration className="size-12 shrink-0" />
-                    <span className="text-caption leading-snug text-muted-foreground">
-                      Prints in black and white
-                    </span>
-                  </div>
-                </div>
-
-                <div className="shrink-0 rotate-2 rounded-lg border-2 border-dashed border-input bg-card/85 p-2 transition-transform duration-200 ease-out hover:rotate-0">
-                  <TagSticker code="7KQM-2XPA" className="w-40" />
-                </div>
-              </div>
+            <div className="relative h-[240px] sm:h-[300px] lg:col-span-6 lg:h-auto">
+              <TaggedLaptop className="absolute -bottom-5 left-0 w-[68%] max-w-[420px] -rotate-6" />
+              <TaggedBackpack className="absolute right-[4%] -bottom-3 w-[40%] max-w-[240px] rotate-6" />
             </div>
           </div>
         </section>
       </main>
 
       <footer className="border-t bg-background">
-        <div className="mx-auto flex max-w-[1120px] flex-col gap-4 px-4 py-8 text-small text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex max-w-[1280px] flex-col gap-4 px-4 py-8 text-small text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex flex-wrap items-center gap-3">
             <Logo />
-            <span>· Made in Bukidnon, Philippines</span>
+            <span>Made in Bukidnon, Philippines</span>
           </div>
           <nav aria-label="Footer" className="flex flex-wrap gap-4">
             <Link
