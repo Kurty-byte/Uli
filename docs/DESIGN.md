@@ -140,7 +140,7 @@ Load the **Latin subset only** with `display: "swap"`. Plus Jakarta Sans is a va
 | `sm` | 640px | Single column, 24px padding |
 | `md` | 768px | Dashboard gets a two-column grid |
 | `lg` | 1024px | Landing page multi-column sections; dashboard sidebar |
-| `xl` | 1280px | Max content width 1120px, centered |
+| `xl` | 1280px | Max content width 1120px, centered (landing page: 1280px) |
 
 The finder page and chat stay a **single centered column, max 480px wide**, at every breakpoint.
 
@@ -188,7 +188,7 @@ Style is **Soft UI Evolution**: warm multi-layer cardstock shadows, subtle 1px i
 - Simple, flat two-tone illustrations of **tagged everyday items** and stationery craft moments live in [`components/illustrations.tsx`](file:///home/kurt/PROJECT/hobby/uli-app/components/illustrations.tsx): `BackpackTagIllustration`, `KeysTagIllustration`, `TumblerTagIllustration`, `EmptyTagsIllustration`, and `EmptyInboxIllustration`.
 - Built with semantic CSS tokens (`var(--primary)`, `var(--accent)`, `var(--honey-accent)`, `var(--card)`, `var(--foreground)`) so they automatically adapt to Light and Dark mode with zero image network weight.
 - No stock photos of people, no realistic faces, no clip-art mascots.
-- **The tag is the signature.** The on-screen sticker (`TagSticker`, the printed sticker of 7.6 drawn in the UI) is the one recurring visual anchor: the landing hero shows it full size inside a dashed cut line, and the finder page shows its QR-only `mark` beside the opening line. It is always black on white, in both themes, because that is what the real sticker looks like. Its QR pattern is decorative and does not scan.
+- **The tag is the signature.** The on-screen sticker (`TagSticker`, the printed sticker of 7.6 drawn in the UI) is the one recurring visual anchor: the landing page shows its QR-only `mark` on large drawn items (`components/landing/journey-art.tsx`), and the finder page shows its QR-only `mark` beside the opening line. It is always black on white, in both themes, because that is what the real sticker looks like. Its QR pattern is decorative and does not scan.
 
 ### 5.3 Logo usage
 
@@ -209,7 +209,7 @@ All components map to shadcn/ui primitives. Every interactive component has thes
 - **Disabled:** 50% opacity, `cursor-not-allowed`, no hover change.
 - **Loading:** keep the button's width, replace the icon with a spinner, keep the label (e.g. "Sending…").
 - **Spacing between targets:** at least 8px between adjacent tappable elements.
-- **Motion:** 150ms ease-out for color, border, and tactile `active:scale-[0.98]` button press; 200ms for sheets, dialogs, and interactive card hover lift; 320ms `rise-in` for landing entrances. Lost Mode badges use a calm 2.4s breathing pulse dot (`animate-lost-pulse`). Respect `prefers-reduced-motion`.
+- **Motion:** 150ms ease-out for color, border, and tactile `active:scale-[0.98]` button press; 200ms for sheets, dialogs, and interactive card hover lift; 320ms `rise-in` for entrances. The landing page has one signature motion, the cut-line route (7.5). Lost Mode badges use a calm 2.4s breathing pulse dot (`animate-lost-pulse`). Respect `prefers-reduced-motion`.
 - **Sticky bottom bars** (chat composer, mobile action bars): add `padding-bottom: env(safe-area-inset-bottom)` and set `scroll-padding-bottom` on the scroll container to the bar's height, so a focused field is never hidden behind the bar (WCAG 2.2, 2.4.11 Focus Not Obscured). The viewport meta includes `viewport-fit=cover`.
 
 ### 6.2 Button (`Button`)
@@ -351,15 +351,21 @@ Four short steps with a progress indicator ("Step 2 of 4"):
 
 ### 7.5 Landing page
 
-Sections in order:
-1. **Hero:** headline "Lost it? Let it find its way home.", subline "Free QR tags that let honest finders message you, without sharing your number.", buttons `Get free tags` (primary) and `How it works` (ghost), and an illustration of tagged items.
-2. **Print → Stick → Claim:** three steps with icons.
-3. **Privacy:** what finders see vs. what stays private, as a two-column comparison.
-4. **For finders:** "Found something with an Uli tag?" with a short explanation.
-5. **FAQ:** accordion (`Accordion`).
-6. **Footer:** privacy notice, terms, contact.
+One lost tumbler travels down the page along the dashed cut line from the printed sheet until it stands on a table at home. Copy says "sticker", not "tag".
 
-Subtle entrance animations are allowed here only (fade/slide 8px, 200ms), disabled under reduced motion.
+Sections in order:
+1. **Hero:** headline "Lost things can find their way home" across the full width (`clamp(2.625rem, 8vw, 7.25rem)`, landing only), copy and buttons `Make your stickers` (primary) and `Found something?` (secondary), then three moments joined by the line: the tagged tumbler, the finder page, the owner's messages.
+2. **Back where it belongs:** the line ends behind the tumbler, standing on a table with a tagged ID and earbuds case, with the chat's "marked as returned" state.
+3. **Print, stick, scan:** a printed sheet, three numbered steps, and the demo video with native controls. It never autoplays.
+4. **Privacy:** what finders see vs. what stays private.
+5. **For finders:** link to `/found`.
+6. **FAQ:** accordion (`Accordion`).
+7. **Closing:** tagged laptop and backpack on a dusty blue 200 band (`accent` in dark mode), with the sign-up button.
+8. **Footer:** how it works, guide, privacy, found something, FAQ, sign in.
+
+**Motion:** the line is the only animation. It draws once in the hero (1.4s), then follows the scroll to the tumbler. It is fully drawn from the start under reduced motion, and the scroll part is static in browsers without scroll-driven animations. Below 1024px the line draws as the page scrolls, with a small sticker riding its tip 60% down the screen, around the phone and messages, to the tumbler. It retracts on scrolling back. Without support or under reduced motion, the line is fully drawn and the riding sticker is hidden.
+
+**Example data:** the tumbler, note, reward and messages are illustrative. Never add invented testimonials or usage numbers.
 
 ### 7.6 Printable tag sticker (PDF)
 
